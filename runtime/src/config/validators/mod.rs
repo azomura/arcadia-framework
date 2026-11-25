@@ -6,6 +6,7 @@ mod ip;
 mod list;
 mod port;
 mod range;
+mod text;
 mod url;
 
 pub use boolean::validate_bool;
@@ -16,4 +17,5 @@ pub use ip::validate_ip;
 pub use list::validate_non_empty_list;
 pub use port::validate_port;
 pub use range::validate_u32_range;
+pub use text::validate_text;
 pub use url::validate_url;

@@ -1,4 +1,4 @@
-use super::{ConfigError, ConfigField};
+use super::super::{ConfigError, ConfigField};
 
 pub fn validate_text(field: &ConfigField, value: &str) -> Result<(), ConfigError> {
     if value.trim().is_empty() {
