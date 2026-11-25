@@ -1,3 +1,6 @@
+#[path = "../support/logs.rs"]
+mod logs;
+
 use std::sync::Arc;
 
 use arcadia_framework::{
@@ -130,6 +133,7 @@ struct AllOptionsModule {}
 
 #[tokio::test]
 async fn macros_build_module_controller_and_inject_provider() {
+    logs::init_log();
     let response = ApplicationFactory::create(AppModule {})
         .into_router()
         .layer(axum::Extension("ok"))
@@ -142,6 +146,7 @@ async fn macros_build_module_controller_and_inject_provider() {
 
 #[test]
 fn lazy_forward_ref_breaks_cyclic_provider_resolution() {
+    logs::init_log();
     let application = ApplicationFactory::create(AppModule {});
     let first = application.container().resolve::<CycleA>();
     let second = first.b.get();
@@ -151,6 +156,7 @@ fn lazy_forward_ref_breaks_cyclic_provider_resolution() {
 
 #[test]
 fn module_macro_registers_values_factories_and_exports() {
+    logs::init_log();
     let application = ApplicationFactory::create(ProviderModule {});
     assert_eq!(*application.container().resolve_token(VALUE_TOKEN), 7);
     assert_eq!(application.container().resolve_token(FACTORY_TOKEN).as_str(), "factory");
@@ -160,6 +166,7 @@ fn module_macro_registers_values_factories_and_exports() {
 
 #[test]
 fn module_macro_expands_all_registration_groups_and_openapi_metadata() {
+    logs::init_log();
     let application = ApplicationFactory::create(AllOptionsModule::default());
     assert!(application.container().contains::<AppService>());
     assert!(!AppController::openapi().paths.paths.is_empty());

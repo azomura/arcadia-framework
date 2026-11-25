@@ -1,3 +1,6 @@
+#[path = "../support/logs.rs"]
+mod logs;
+
 use arcadia_framework::ApplicationFactory;
 use arcadia_framework::http::{HttpException, JsonBody, PathParams, Pipe, PipedJson, QueryParams};
 use arcadia_macros::{controller, injectable, module};
@@ -61,6 +64,7 @@ struct ItemsModule {}
 
 #[tokio::test]
 async fn controller_supports_typed_parameter_decorators() {
+    logs::init_log();
     let router = ApplicationFactory::create(ItemsModule {}).into_router();
     let get_response = router
         .clone()
@@ -107,6 +111,7 @@ async fn controller_supports_typed_parameter_decorators() {
 }
 
 fn router_clone() -> axum::Router {
+    logs::init_log();
     ApplicationFactory::create(ItemsModule {}).into_router()
 }
 
@@ -131,6 +136,7 @@ struct PipedModule {}
 
 #[tokio::test]
 async fn piped_json_transforms_valid_body_and_rejects_invalid_body() {
+    logs::init_log();
     let router = ApplicationFactory::create(PipedModule {}).into_router();
     let valid = router
         .clone()

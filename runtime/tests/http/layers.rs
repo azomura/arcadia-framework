@@ -1,3 +1,6 @@
+#[path = "../support/logs.rs"]
+mod logs;
+
 use std::sync::{Mutex, OnceLock};
 
 use arcadia_framework::ApplicationFactory;
@@ -165,6 +168,7 @@ struct AppModule {}
 #[tokio::test]
 async fn controller_and_route_layers_are_applied() {
     events().lock().unwrap().clear();
+    logs::init_log();
     let response = ApplicationFactory::create(AppModule {})
         .into_router()
         .oneshot(Request::builder().uri("/scope/").body(Body::empty()).unwrap())
