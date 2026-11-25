@@ -11,6 +11,7 @@ mod pipeline;
 mod validation;
 
 pub use decorators::{JsonBody, PathParams, QueryParams};
+pub(crate) use exception::ExceptionDiagnostic;
 pub use exception::{HttpException, HttpResult};
 pub use execution::{ExecutionContext, HttpArgumentsHost, TransportType};
 pub use filter::{ExceptionFilter, JsonExceptionFilter};

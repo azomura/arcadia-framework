@@ -6,6 +6,8 @@ use axum::{
     response::Response,
 };
 
+use crate::http::ExceptionDiagnostic;
+
 pub(crate) async fn log_request(request: Request, next: Next) -> Response {
     let started = Instant::now();
     let method = request.method().clone();
@@ -24,7 +26,17 @@ pub(crate) async fn log_request(request: Request, next: Next) -> Response {
     let message = format!("{method} {path} {} {duration_ms:.2} ms — {client}", status.as_u16());
 
     match status.as_u16() {
-        500..=599 => tracing::error!("{message}"),
+        500..=599 => {
+            if let Some(diagnostic) = response.extensions().get::<ExceptionDiagnostic>() {
+                tracing::error!(
+                    failure = diagnostic.message,
+                    diagnostic = diagnostic.details,
+                    "{message}"
+                );
+            } else {
+                tracing::error!("{message}");
+            }
+        }
         400..=499 => tracing::warn!("{message}"),
         _ => tracing::info!(log_kind = "SUCCESS", "{message}"),
     }

@@ -10,6 +10,7 @@ pub struct HttpException {
     status: StatusCode,
     code: &'static str,
     message: String,
+    diagnostic: Option<String>,
 }
 
 #[derive(Serialize)]
@@ -20,7 +21,20 @@ struct ErrorBody<'a> {
 
 impl HttpException {
     pub fn new(status: StatusCode, code: &'static str, message: impl Into<String>) -> Self {
-        Self { status, code, message: message.into() }
+        Self { status, code, message: message.into(), diagnostic: None }
+    }
+
+    /// Include operator diagnostics in the request log without changing the HTTP response body.
+    pub fn with_diagnostic(mut self, diagnostic: impl Into<String>) -> Self {
+        self.diagnostic = Some(diagnostic.into());
+        self
+    }
+
+    pub(super) fn diagnostic(&self) -> Option<ExceptionDiagnostic> {
+        self.diagnostic.as_ref().map(|details| ExceptionDiagnostic {
+            message: self.message.clone(),
+            details: details.clone(),
+        })
     }
 
     pub fn bad_request(message: impl Into<String>) -> Self {
@@ -55,9 +69,18 @@ impl HttpException {
 impl IntoResponse for HttpException {
     fn into_response(self) -> Response {
         let mut response = self.response();
+        if let Some(diagnostic) = self.diagnostic() {
+            response.extensions_mut().insert(diagnostic);
+        }
         response.extensions_mut().insert(self);
         response
     }
+}
+
+#[derive(Clone)]
+pub(crate) struct ExceptionDiagnostic {
+    pub(crate) message: String,
+    pub(crate) details: String,
 }
 
 pub type HttpResult<T> = Result<T, HttpException>;
