@@ -3,7 +3,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use arcadia_framework::config::{BaseConfig, ConfigField, ProjectPaths};
+use arcadia_framework::config::{BaseConfig, ConfigField, ProjectPaths, register_as};
 
 #[test]
 fn layered_dotenv_merges_local_environment_and_defaults() {
@@ -18,7 +18,11 @@ fn layered_dotenv_merges_local_environment_and_defaults() {
     let config =
         BaseConfig::from_optional_files([("MODE".into(), "process".into())], paths).unwrap();
     assert_eq!(config.read(&ConfigField::new("HOST", "")).unwrap(), "localhost");
-    assert_eq!(config.read(&ConfigField::new("PORT", "")).unwrap(), "3200");
+    let http = register_as("http", |source| {
+        source.parse::<u16>(&ConfigField::new("PORT", ""), "expected a port")
+    });
+    assert_eq!(http.name(), "http");
+    assert_eq!(http.load(&config).unwrap(), 3200);
     assert_eq!(config.read(&ConfigField::new("MODE", "")).unwrap(), "process");
     assert!(ProjectPaths::layered(&root, Some("../other")).is_err());
 

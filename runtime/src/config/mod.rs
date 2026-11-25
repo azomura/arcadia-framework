@@ -2,6 +2,7 @@ mod base;
 mod error;
 mod field;
 mod reader;
+mod registration;
 mod section;
 mod source;
 pub mod validators;
@@ -10,6 +11,7 @@ pub use base::{BaseConfig, Environment, ProjectPaths};
 pub use error::ConfigError;
 pub use field::ConfigField;
 pub use reader::ConfigReader;
+pub use registration::{ConfigRegistration, register_as};
 pub use section::ConfigSection;
 pub use source::ConfigValues;
 pub use validators::{
