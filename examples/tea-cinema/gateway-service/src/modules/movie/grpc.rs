@@ -18,6 +18,7 @@ pub(super) const MOVIE_ENDPOINT: ProviderToken<Endpoint> = ProviderToken::new("M
 
 pub(super) struct MovieClientGrpc {
     client: MovieServiceClient<Channel>,
+    endpoint: String,
 }
 
 #[injectable]
@@ -28,24 +29,66 @@ impl MovieClientGrpc {
             .connect_timeout(Duration::from_secs(2))
             .timeout(Duration::from_secs(5))
             .connect_lazy();
-        Self { client: MovieServiceClient::new(channel) }
+        let uri = endpoint.uri();
+        let host = uri.host().unwrap_or("unknown");
+        let port =
+            uri.port_u16().unwrap_or(if uri.scheme_str() == Some("https") { 443 } else { 80 });
+        Self { client: MovieServiceClient::new(channel), endpoint: format!("{host}:{port}") }
     }
 }
 
 impl MovieClientGrpc {
     pub async fn list(&self, query: ListMoviesRequest, id: &RequestId) -> HttpResult<Vec<Movie>> {
-        let response =
-            self.client.clone().list_movies(request(query, id)).await.map_err(http_error)?;
+        let response = self
+            .client
+            .clone()
+            .list_movies(request(query, id))
+            .await
+            .map_err(|error| self.http_error("ListMovies", error))?;
         Ok(response.into_inner().movies)
     }
 
     pub async fn by_slug(&self, slug: String, id: &RequestId) -> HttpResult<MovieDetails> {
         let query = GetMovieRequest { key: Some(Key::Slug(slug)) };
-        let response =
-            self.client.clone().get_movie(request(query, id)).await.map_err(http_error)?;
+        let response = self
+            .client
+            .clone()
+            .get_movie(request(query, id))
+            .await
+            .map_err(|error| self.http_error("GetMovie", error))?;
         response.into_inner().movie.ok_or_else(|| {
-            HttpException::new(StatusCode::BAD_GATEWAY, "invalid_response", "Missing movie payload")
+            HttpException::new(
+                StatusCode::BAD_GATEWAY,
+                "invalid_response",
+                "Movie service returned an invalid response",
+            )
+            .with_diagnostic(format!("GetMovie at {} returned no movie payload", self.endpoint))
         })
+    }
+
+    fn http_error(&self, operation: &str, error: Status) -> HttpException {
+        let exception = match error.code() {
+            Code::InvalidArgument => return HttpException::bad_request("Invalid movie query"),
+            Code::NotFound => {
+                return HttpException::new(StatusCode::NOT_FOUND, "not_found", "Movie not found");
+            }
+            Code::DeadlineExceeded => HttpException::new(
+                StatusCode::GATEWAY_TIMEOUT,
+                "gateway_timeout",
+                "Movie service timed out",
+            ),
+            Code::Unavailable => HttpException::new(
+                StatusCode::BAD_GATEWAY,
+                "bad_gateway",
+                "Could not connect to Movie service",
+            ),
+            _ => HttpException::new(
+                StatusCode::BAD_GATEWAY,
+                "bad_gateway",
+                "Movie service returned an error",
+            ),
+        };
+        exception.with_diagnostic(format!("{operation} at {} failed: {error}", self.endpoint))
     }
 }
 
@@ -55,19 +98,4 @@ fn request<T>(payload: T, id: &RequestId) -> Request<T> {
         request.metadata_mut().insert("x-request-id", id.clone());
     }
     request
-}
-
-fn http_error(error: Status) -> HttpException {
-    match error.code() {
-        Code::InvalidArgument => HttpException::bad_request("Invalid movie query"),
-        Code::NotFound => HttpException::new(StatusCode::NOT_FOUND, "not_found", "Movie not found"),
-        Code::DeadlineExceeded => HttpException::new(
-            StatusCode::GATEWAY_TIMEOUT,
-            "gateway_timeout",
-            "Movie service timed out",
-        ),
-        _ => {
-            HttpException::new(StatusCode::BAD_GATEWAY, "bad_gateway", "Movie service unavailable")
-        }
-    }
 }
