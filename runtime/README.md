@@ -181,3 +181,41 @@ let app = app.swagger_with(document, options)?;
 - `.patch_document(|request, document| async { ... })` adjusts the OpenAPI document for a
   request. Set general metadata, choose which modules to merge, or add schemas and
   extensions on the Utoipa `OpenApi` document before registering Swagger.
+
+## Request metadata and response formatting
+
+Arcadia resolves the TCP peer IP and user language into `RequestMetadata`. Handlers can
+read it with `RequestExtension<RequestMetadata>`. Language resolution tries
+`X-User-Language`, weighted `Accept-Language`, then an optional configured fallback.
+Configure supported languages and optional response headers in `RequestMetadataOptions`.
+The IP comes from the connection. Behind a proxy it is the proxy's IP.
+
+Enable request IDs explicitly and enable both built-in JSON envelopes independently:
+
+```rust,ignore
+let app = app
+    .request_metadata(RequestMetadataOptions {
+        request_id: Some(RequestIdOptions::default()),
+        ..Default::default()
+    })
+    .response_formatting(ResponseFormatting::envelopes());
+```
+
+The default request ID generator produces UUID v4 IDs. The header name and generator are
+configurable. Set `accept_incoming` to reuse valid client-provided IDs. Metadata
+response headers support `x-*` names, `request-id`, and `content-language`.
+
+With response formatting enabled, success JSON is returned under `data` and errors
+under `error`, alongside request metadata under `meta`. Custom formatter closures receive
+the status, request metadata, elapsed server time, and public payload. A selector can
+limit formatting to specific routes or statuses. Size limits bound buffering, and
+streaming, encoded, partial, and download responses retain their bodies. Use
+`PreserveResponse` for an explicit opt-out. Swagger specifications retain their original
+format.
+
+The duration has two decimal places and is shown in milliseconds, seconds, or minutes.
+It measures server processing until the handler returns a response. The selected timing
+and request metadata headers can also appear on HEAD and HTTP 204 responses.
+
+See [the HTTP example](../examples/http-api/README.md) for independent Swagger, middleware,
+and response configuration files.
