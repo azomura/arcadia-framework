@@ -138,3 +138,46 @@ arcadia-framework = { path = "../arcadia-framework/runtime" }
 
 Проект распространяется по лицензии [MIT](https://github.com/azomura/arcadia-framework/blob/main/LICENSE). Полный текст находится
 в файле `LICENSE`.
+
+## Customizing Swagger
+
+Call `.swagger(document)` to expose Swagger UI at `/docs` and `/docs/` and the JSON
+document at `/docs/openapi.json`. The UI ships its styles and scripts inside the HTML.
+The browser measures **Try it out** requests through response completion, including network
+and TLS setup when a new connection is needed. The duration is displayed after the response
+headers in milliseconds, seconds, or minutes.
+
+For custom settings, use `arcadia_framework::http::swagger::SwaggerOptions`:
+
+```rust,ignore
+let options = SwaggerOptions {
+    path: "/reference".into(),
+    global_prefix: "/v1".into(),
+    custom_site_title: "My API".into(),
+    custom_css: ".swagger-ui .topbar { background: #172841; }".into(),
+    explorer: true,
+    swagger_options: [
+        ("docExpansion".into(), "list".into()),
+        ("persistAuthorization".into(), true.into()),
+    ].into_iter().collect(),
+    ..SwaggerOptions::default()
+};
+let app = app.swagger_with(document, options)?;
+```
+
+- `ui`, `raw_json`, and `raw_yaml` independently control the UI and document formats.
+  `json_document_url` and `yaml_document_url` override local document routes.
+  `swagger_url` loads a separate document. With both raw formats hidden, the UI embeds
+  the document unless a separate URL is configured.
+- `swagger_options` passes JSON-compatible settings to Swagger UI. Provide OAuth options
+  through `oauth_options` and enable the callback route with `oauth_redirect`.
+- Use `custom_favicon`, `custom_css_urls`, `custom_js_urls`, `custom_js`, `custom_head`,
+  and `custom_body` for branding, styles, scripts, and markup. Scripts can define
+  `window.arcadiaConfigureSwagger = (options) => options` and add functions such as
+  request interceptors, plugins, or presets. Only pass scripts and markup you trust.
+- `custom_ui_path` loads `swagger-ui.css`, `swagger-ui-bundle.js`, and
+  `swagger-ui-standalone-preset.js` from a local distribution. When enabled, OAuth also
+  uses the distribution's `oauth2-redirect.html`.
+- `.patch_document(|request, document| async { ... })` adjusts the OpenAPI document for a
+  request. Set general metadata, choose which modules to merge, or add schemas and
+  extensions on the Utoipa `OpenApi` document before registering Swagger.

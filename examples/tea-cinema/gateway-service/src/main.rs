@@ -2,7 +2,10 @@ pub mod core;
 mod modules;
 mod shared;
 
-use arcadia_framework::{ApplicationFactory, Module, http::HttpPipeline};
+use arcadia_framework::{
+    ApplicationFactory, Module,
+    http::{HttpPipeline, swagger::SwaggerOptions},
+};
 
 use core::{
     AppModule,
@@ -18,8 +21,20 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
     document.info.title = String::from("TeaCinema API");
     document.info.version = env!("CARGO_PKG_VERSION").into();
 
+    let swagger = SwaggerOptions {
+        custom_site_title: "TeaCinema API".into(),
+        custom_css: ".swagger-ui .topbar { background: #172841; }".into(),
+        swagger_options: [
+            ("docExpansion".into(), "list".into()),
+            ("displayOperationId".into(), true.into()),
+        ]
+        .into_iter()
+        .collect(),
+        ..SwaggerOptions::default()
+    };
+
     ApplicationFactory::create(AppModule::new(config.movie_endpoint))
-        .swagger(document)
+        .swagger_with(document, swagger)?
         .pipeline(HttpPipeline::new().middleware(RequestIdMiddleware))
         .configure_router(|router| router.layer(cors))
         .listen(config.address)
