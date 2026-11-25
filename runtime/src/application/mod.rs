@@ -70,6 +70,11 @@ impl Application {
         self
     }
 
+    pub fn configure_router(mut self, configure: impl FnOnce(Router) -> Router) -> Self {
+        self.router = configure(self.router);
+        self
+    }
+
     pub fn into_router(self) -> Router {
         self.router.layer(middleware::from_fn(log_request))
     }
