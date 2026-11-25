@@ -16,6 +16,5 @@ FROM scratch
 LABEL org.opencontainers.image.title="Arcadia Framework packages"
 LABEL org.opencontainers.image.description="Published Cargo packages for the Arcadia Rust backend framework"
 LABEL org.opencontainers.image.source="https://github.com/azomura/arcadia-framework"
-LABEL org.opencontainers.image.version="0.1.0"
 
 COPY --from=builder /packages/ /packages/
