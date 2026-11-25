@@ -23,6 +23,9 @@ Invoke-RestMethod 'http://127.0.0.1:3000/movies?category=drama&limit=1'
 Invoke-RestMethod 'http://127.0.0.1:3000/movies/the-last-platform' -Headers @{'X-Request-ID'='catalog-1'}
 ```
 
+Swagger UI доступен по адресу http://127.0.0.1:3000/docs/, а спецификация OpenAPI —
+по адресу http://127.0.0.1:3000/docs/openapi.json.
+
 В каталоге две записи в памяти. Gateway читает `HTTP_HOST`, `HTTP_PORT`, `HTTP_CORS`
 и `MOVIE_GRPC_URL`. Movie-service читает `GRPC_HOST` и `GRPC_PORT`.
 По умолчанию оба сервиса слушают loopback, gateway на порту 3000 и movie-service на 50051.
