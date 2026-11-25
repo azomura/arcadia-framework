@@ -1,3 +1,5 @@
+mod swagger_options;
+
 #[path = "../support/logs.rs"]
 mod logs;
 
