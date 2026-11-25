@@ -20,7 +20,7 @@ tokio = { version = "1", features = ["net", "signal", "sync"] }
 tracing = "0.1"
 tracing-appender = "0.2"
 tracing-subscriber = { version = "0.3", features = ["ansi", "env-filter", "fmt"] }
-utoipa = "6.0.0"
+utoipa = { version = "6.0.0", features = ["yaml"] }
 utoipa-swagger-ui = { version = "10.0.2", features = ["axum", "vendored"] }
 
 [dev-dependencies]
