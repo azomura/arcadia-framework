@@ -1,3 +1,6 @@
+#[path = "../support/logs.rs"]
+mod logs;
+
 use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
@@ -48,6 +51,7 @@ impl Module for RootModule {
 
 #[tokio::test]
 async fn imported_module_resolves_async_provider() {
+    logs::init_log();
     let application = ApplicationFactory::create_async(RootModule).await;
     let service = application.container().resolve_async::<AsyncService>().await;
 

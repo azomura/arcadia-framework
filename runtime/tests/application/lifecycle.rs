@@ -1,3 +1,6 @@
+#[path = "../support/logs.rs"]
+mod logs;
+
 use std::sync::{
     Mutex,
     atomic::{AtomicUsize, Ordering},
@@ -66,6 +69,7 @@ fn application_bootstraps_registered_lifecycle_hooks() {
     MODULE_DESTROY.store(0, Ordering::SeqCst);
     APPLICATION_SHUTDOWN.store(0, Ordering::SeqCst);
 
+    logs::init_log();
     let _application = ApplicationFactory::create(TestModule);
 
     assert_eq!(MODULE_INIT.load(Ordering::SeqCst), 1);
