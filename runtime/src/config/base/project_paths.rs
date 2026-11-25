@@ -3,7 +3,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use super::super::ConfigField;
+use super::super::{ConfigError, ConfigField};
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Environment {
@@ -71,6 +71,24 @@ impl ProjectPaths {
             Vec::new()
         };
         Self { root, environment, env_files }
+    }
+
+    /// Discover optional dotenv layers, from lowest to highest priority.
+    pub fn layered(root: impl Into<PathBuf>, name: Option<&str>) -> Result<Self, ConfigError> {
+        let root = root.into();
+        let environment = Environment::current();
+        let name = name.unwrap_or(environment.as_str());
+        if name.is_empty()
+            || !name.bytes().all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'-' | b'_'))
+        {
+            return Err(ConfigError::new("NODE_ENV", "expected an environment name"));
+        }
+        let env_files = [".env".into(), format!(".env.{name}"), format!(".env.{name}.local")]
+            .into_iter()
+            .map(|file| root.join(file))
+            .filter(|file| file.is_file())
+            .collect();
+        Ok(Self { root, environment, env_files })
     }
 
     pub fn root(&self) -> &Path {
