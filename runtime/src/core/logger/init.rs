@@ -45,20 +45,7 @@ pub fn init_with_options(
     directory: impl AsRef<Path>, options: LogOptions,
 ) -> Result<Logger, Box<dyn std::error::Error + Send + Sync>> {
     let logger = Logger::open(directory.as_ref(), options.environment.as_str())?;
-    let level = match options.environment {
-        LogEnvironment::Dev => "debug",
-        LogEnvironment::Test | LogEnvironment::Release => "info",
-    };
-    subscriber(logger.writer.clone(), EnvFilter::new(level), options.ansi).try_init()?;
-    tracing::info!(
-        log_kind = "SUCCESS",
-        environment = options.environment.as_str(),
-        file = %logger.path().display(),
-        "File logging initialized"
-    );
-    if let Some(path) = logger.path().parent() {
-        tracing::debug!(root = %path.display(), "Logger paths resolved");
-    }
+    install_subscriber(&logger, &options)?;
     Ok(logger)
 }
 
@@ -75,23 +62,27 @@ pub fn init_global(
 
     let options = LogOptions::default();
     let logger = Logger::open(directory.as_ref(), options.environment.as_str())?;
+    install_subscriber(&logger, &options)?;
+    Ok(LOGGER.get_or_init(move || logger))
+}
+
+fn install_subscriber(
+    logger: &Logger, options: &LogOptions,
+) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let level = match options.environment {
         LogEnvironment::Dev => "debug",
         LogEnvironment::Test | LogEnvironment::Release => "info",
     };
     subscriber(logger.writer.clone(), EnvFilter::new(level), options.ansi).try_init()?;
-    let _ = LOGGER.set(logger);
-    let logger = LOGGER.get().expect("global logger was initialized");
-    tracing::info!(
-        log_kind = "SUCCESS",
+    if let Some(path) = logger.path().parent() {
+        tracing::debug!(root = %path.display(), "Logger paths resolved");
+    }
+    tracing::debug!(
         environment = options.environment.as_str(),
         file = %logger.path().display(),
         "File logging initialized"
     );
-    if let Some(path) = logger.path().parent() {
-        tracing::debug!(root = %path.display(), "Logger paths resolved");
-    }
-    Ok(logger)
+    Ok(())
 }
 
 fn environment() -> LogEnvironment {

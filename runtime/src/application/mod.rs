@@ -75,12 +75,9 @@ impl Application {
         let address = listener.local_addr()?;
         let url = format!("http://{address}");
 
-        tracing::info!(
-            log_kind = "SUCCESS", address = %address,
-            "Arcadia backend is listening at {url}"
-        );
+        tracing::info!(address = %address, "Arcadia backend is listening at {url}");
         if let Some(path) = &self.documentation {
-            tracing::info!(log_kind = "SUCCESS", "API documentation is available at {url}{path}");
+            tracing::info!("API documentation is available at {url}{path}");
         }
 
         let container = self.container.clone();

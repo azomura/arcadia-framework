@@ -1,6 +1,6 @@
 use std::{
     fs::{self, OpenOptions},
-    path::{Path, PathBuf},
+    path::{Path, PathBuf, absolute},
 };
 
 use time::{OffsetDateTime, macros::format_description};
@@ -16,7 +16,8 @@ impl Logger {
     pub(super) fn open(
         directory: &Path, environment: &str,
     ) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
-        fs::create_dir_all(directory)?;
+        let directory = absolute(directory)?;
+        fs::create_dir_all(&directory)?;
 
         let timestamp = OffsetDateTime::now_utc().format(format_description!(
             "[year]-[month]-[day]_[hour]-[minute]-[second]_[subsecond digits:9]Z"
