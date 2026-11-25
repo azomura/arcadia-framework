@@ -1,11 +1,13 @@
 mod env;
 mod interface;
+mod swagger;
 mod validators;
 
 use arcadia_framework::config::{BaseConfig, ConfigError};
 
 pub use env::{get_cookie_secret, get_passport_config};
 pub use interface::{GatewayConfig, PassportConfig};
+pub use swagger::configure_swagger;
 pub use validators::cors::get_cors_config;
 pub use validators::validation_pipe::get_validation_pipe_config;
 
