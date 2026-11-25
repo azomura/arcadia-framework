@@ -1,5 +1,3 @@
-pub mod config;
-
 pub mod contracts {
     pub mod movie {
         tonic::include_proto!("movie.v1");
