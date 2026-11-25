@@ -55,6 +55,12 @@ async fn swagger_configuration_describes_the_demo_endpoints() {
         assert!(document.paths.paths.contains_key(path));
     }
     let schemas = document.components.unwrap().schemas;
-    assert!(schemas.contains_key("SuccessEnvelope"));
-    assert!(schemas.contains_key("ErrorEnvelope"));
+    let schemas = serde_json::to_value(schemas).unwrap();
+    assert!(schemas["RequestDetails"]["properties"].get("requestId").is_some());
+    for (schema, payload) in [("SuccessEnvelope", "data"), ("ErrorEnvelope", "error")] {
+        let parts = schemas[schema]["allOf"].as_array().unwrap();
+        assert!(parts.iter().any(|part| part["$ref"] == "#/components/schemas/RequestDetails"));
+        assert!(parts.iter().any(|part| part["properties"].get(payload).is_some()));
+        assert!(parts.iter().all(|part| part["properties"].get("request").is_none()));
+    }
 }
