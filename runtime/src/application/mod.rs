@@ -47,7 +47,7 @@ impl Application {
         tracing::info!(log_kind = "SUCCESS", "Application initialized");
         Self {
             container,
-            router: router.fallback(not_found).layer(middleware::from_fn(log_request)),
+            router: router.fallback(not_found),
             documentation: false,
             _logger: logger,
         }
@@ -71,7 +71,7 @@ impl Application {
     }
 
     pub fn into_router(self) -> Router {
-        self.router
+        self.router.layer(middleware::from_fn(log_request))
     }
 
     pub fn container(&self) -> &Container {
@@ -91,11 +91,12 @@ impl Application {
             tracing::info!(log_kind = "SUCCESS", "API documentation is available at {url}/docs/");
         }
 
-        let service = self.router.into_make_service_with_connect_info::<SocketAddr>();
+        let container = self.container.clone();
+        let service = self.into_router().into_make_service_with_connect_info::<SocketAddr>();
         let server = axum::serve(listener, service);
 
         let result = server.with_graceful_shutdown(shutdown()).await;
-        self.container.shutdown();
+        container.shutdown();
         tracing::info!(log_kind = "SUCCESS", "Application shutdown complete");
         result
     }
