@@ -1,25 +1,22 @@
 use std::{
     any::{Any, TypeId},
     collections::{HashMap, HashSet},
-    future::Future,
-    pin::Pin,
     sync::{Arc, Mutex, RwLock},
 };
 
 use super::{Injectable, Scope};
-use crate::discovery::ProviderDescriptor;
 
+mod asynchronous;
 mod imports;
 mod resolution;
 mod tokens;
 
-pub(super) use resolution::resolve_entry;
+use asynchronous::AsyncEntry;
+use resolution::{Binding, resolve_entry};
 pub use tokens::ProviderToken;
 
 pub(super) type Provider = Arc<dyn Any + Send + Sync>;
 pub(super) type Factory = Arc<dyn Fn(&Container) -> Provider + Send + Sync>;
-pub(super) type AsyncFactory =
-    Arc<dyn Fn(Container) -> Pin<Box<dyn Future<Output = Provider> + Send>> + Send + Sync>;
 
 #[derive(Clone, Copy, Eq, Hash, PartialEq)]
 pub(super) enum ProviderKey {
@@ -36,19 +33,20 @@ pub(super) struct Entry {
 
 #[derive(Default)]
 pub(super) struct Registry {
-    pub(super) entries: RwLock<HashMap<TypeId, Arc<Entry>>>,
-    pub(super) tokens: RwLock<HashMap<&'static str, Arc<Entry>>>,
-    pub(super) async_factories: RwLock<HashMap<TypeId, AsyncFactory>>,
-    pub(super) async_singletons: Mutex<HashMap<TypeId, Provider>>,
+    entries: RwLock<HashMap<TypeId, Binding<Entry>>>,
+    tokens: RwLock<HashMap<&'static str, Binding<Entry>>>,
+    async_factories: RwLock<HashMap<TypeId, Binding<AsyncEntry>>>,
     pub(super) exports: RwLock<HashSet<ProviderKey>>,
     pub(super) hooks: RwLock<Vec<Arc<dyn super::Lifecycle>>>,
     pub(super) overrides: RwLock<HashSet<ProviderKey>>,
 }
 
+type RequestCache = Arc<Mutex<HashMap<usize, (Arc<Entry>, Provider)>>>;
+
 #[derive(Clone, Default)]
 pub struct Container {
     pub(super) registry: Arc<Registry>,
-    requests: Arc<Mutex<HashMap<ProviderKey, Provider>>>,
+    requests: RequestCache,
 }
 
 impl Container {
@@ -60,35 +58,16 @@ impl Container {
         self.registry.entries.read().unwrap().contains_key(&TypeId::of::<T>())
     }
 
-    pub(crate) fn provider_descriptors(&self) -> Vec<ProviderDescriptor> {
-        let entries = self.registry.entries.read().unwrap();
-        let tokens = self.registry.tokens.read().unwrap();
-        let mut providers = entries
-            .values()
-            .map(|entry| ProviderDescriptor { name: entry.name, scope: entry.scope, token: None })
-            .collect::<Vec<_>>();
-        providers.extend(tokens.values().map(|entry| ProviderDescriptor {
-            name: entry.name,
-            scope: entry.scope,
-            token: Some(entry.name),
-        }));
-        providers
-    }
-
     pub fn register<T: Injectable + Send + Sync + 'static>(&self, scope: Scope) {
         self.registry.entries.write().unwrap().entry(TypeId::of::<T>()).or_insert_with(|| {
             let factory: Factory = Arc::new(|container| Arc::new(T::create(container)));
-            Arc::new(Entry {
+            Binding::local(Entry {
                 name: std::any::type_name::<T>(),
                 factory,
                 scope,
                 singleton: Mutex::new(None),
             })
         });
-    }
-
-    pub fn contains_async<T: Send + Sync + 'static>(&self) -> bool {
-        self.registry.async_factories.read().unwrap().contains_key(&TypeId::of::<T>())
     }
 
     pub fn register_type_factory<T, F>(&self, scope: Scope, factory: F)
@@ -99,7 +78,7 @@ impl Container {
         let factory: Factory = Arc::new(move |container| Arc::new(factory(container)));
         let name = std::any::type_name::<T>();
         let entry = Entry { name, factory, scope, singleton: Mutex::new(None) };
-        self.registry.entries.write().unwrap().insert(TypeId::of::<T>(), Arc::new(entry));
+        self.registry.entries.write().unwrap().insert(TypeId::of::<T>(), Binding::local(entry));
     }
 
     pub fn insert<T: Send + Sync + 'static>(&self, provider: T) {
@@ -110,54 +89,23 @@ impl Container {
             scope: Scope::Singleton,
             singleton: Mutex::new(Some(value)),
         };
-        self.registry.entries.write().unwrap().insert(TypeId::of::<T>(), Arc::new(entry));
+        self.registry.entries.write().unwrap().insert(TypeId::of::<T>(), Binding::local(entry));
     }
 
     pub fn resolve<T: Send + Sync + 'static>(&self) -> Arc<T> {
-        let id = TypeId::of::<T>();
-        let entry =
-            self.registry.entries.read().unwrap().get(&id).cloned().unwrap_or_else(|| {
-                panic!("provider {} is not registered", std::any::type_name::<T>())
-            });
-        let value = resolve_entry(self, ProviderKey::Type(id), &entry);
-        value.downcast::<T>().unwrap_or_else(|_| unreachable!("provider type changed"))
+        self.try_resolve::<T>().unwrap_or_else(|| {
+            panic!("provider {} is not registered or initialized", std::any::type_name::<T>())
+        })
     }
 
     pub fn try_resolve<T: Send + Sync + 'static>(&self) -> Option<Arc<T>> {
         let id = TypeId::of::<T>();
-        if !self.registry.entries.read().unwrap().contains_key(&id)
-            && !self.registry.async_factories.read().unwrap().contains_key(&id)
-        {
-            return None;
-        }
-        Some(self.resolve::<T>())
-    }
-
-    pub async fn resolve_async<T: Send + Sync + 'static>(&self) -> Arc<T> {
-        let id = TypeId::of::<T>();
-        if self.registry.entries.read().unwrap().contains_key(&id) {
-            return self.resolve::<T>();
-        }
-        if let Some(service) = self.registry.async_singletons.lock().unwrap().get(&id).cloned() {
-            return service.downcast::<T>().expect("async provider type changed");
-        }
-        let factory =
-            self.registry.async_factories.read().unwrap().get(&id).cloned().unwrap_or_else(|| {
-                panic!("async provider {} is not registered", std::any::type_name::<T>())
-            });
-        let service = factory(self.clone()).await;
-        self.registry.async_singletons.lock().unwrap().insert(id, Arc::clone(&service));
-        service.downcast::<T>().expect("async provider type changed")
-    }
-
-    pub(crate) async fn initialize_async(&self) {
-        let factories = self.registry.async_factories.read().unwrap().clone();
-        for (id, factory) in factories {
-            if !self.registry.async_singletons.lock().unwrap().contains_key(&id) {
-                let service = factory(self.clone()).await;
-                self.registry.async_singletons.lock().unwrap().insert(id, service);
-            }
-        }
+        let binding = self.registry.entries.read().unwrap().get(&id).cloned();
+        let value = match binding {
+            Some(binding) => resolve_entry(self, &binding),
+            None => self.initialized_async(id)?,
+        };
+        Some(value.downcast::<T>().unwrap_or_else(|_| unreachable!("provider type changed")))
     }
 
     pub fn request_scope(&self) -> Self {
