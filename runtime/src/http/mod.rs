@@ -8,6 +8,7 @@ mod metadata;
 mod middleware;
 mod pipe;
 mod pipeline;
+pub mod swagger;
 mod validation;
 
 pub use decorators::{JsonBody, PathParams, QueryParams};

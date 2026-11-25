@@ -1,7 +1,5 @@
 use axum::{Router, middleware};
 use std::net::SocketAddr;
-use utoipa::openapi::OpenApi;
-use utoipa_swagger_ui::SwaggerUi;
 
 use crate::{
     core::logger::{Logger, init_global},
@@ -18,6 +16,7 @@ mod lifecycle;
 mod module_ref;
 pub mod request;
 mod scope;
+mod swagger;
 
 pub use container::{Container, ProviderToken};
 pub use factory::ApplicationFactory;
@@ -34,7 +33,7 @@ use tokio::net::TcpListener;
 pub struct Application {
     container: Container,
     router: Router,
-    documentation: bool,
+    documentation: Option<String>,
     _logger: &'static Logger,
 }
 
@@ -45,23 +44,11 @@ impl Application {
         });
         container.initialize();
         tracing::info!(log_kind = "SUCCESS", "Application initialized");
-        Self {
-            container,
-            router: router.fallback(not_found),
-            documentation: false,
-            _logger: logger,
-        }
+        Self { container, router: router.fallback(not_found), documentation: None, _logger: logger }
     }
 
     pub fn documentation(mut self, enabled: bool) -> Self {
-        self.documentation = enabled;
-        self
-    }
-
-    pub fn swagger(mut self, document: OpenApi) -> Self {
-        self.router =
-            self.router.merge(SwaggerUi::new("/docs").url("/docs/openapi.json", document));
-        self.documentation = true;
+        self.documentation = enabled.then(|| String::from("/docs/"));
         self
     }
 
@@ -92,8 +79,8 @@ impl Application {
             log_kind = "SUCCESS", address = %address,
             "Arcadia backend is listening at {url}"
         );
-        if self.documentation {
-            tracing::info!(log_kind = "SUCCESS", "API documentation is available at {url}/docs/");
+        if let Some(path) = &self.documentation {
+            tracing::info!(log_kind = "SUCCESS", "API documentation is available at {url}{path}");
         }
 
         let container = self.container.clone();
