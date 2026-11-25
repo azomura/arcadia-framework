@@ -13,7 +13,7 @@ use serde::Deserialize;
 use tea_cinema::contracts::movie::{ListMoviesRequest, Movie, MovieDetails};
 
 use super::grpc::MovieClientGrpc;
-use crate::shared::request_id::RequestId;
+use crate::shared::middleware::request_id::RequestId;
 
 #[derive(Clone)]
 pub(super) struct MovieController {
@@ -41,7 +41,7 @@ impl MovieController {
         &self, query: Result<Query<GetMoviesQuery>, QueryRejection>,
         RequestExtension(id): RequestExtension<RequestId>,
     ) -> HttpResult<Json<Vec<Movie>>> {
-        let Query(query) = query.map_err(|error| HttpException::bad_request(error.body_text()))?;
+        let query = crate::core::config::get_validation_pipe_config().transform_query(query)?;
         if query.limit.is_some_and(|limit| !(1..=100).contains(&limit)) {
             return Err(HttpException::bad_request("limit must be between 1 and 100"));
         }

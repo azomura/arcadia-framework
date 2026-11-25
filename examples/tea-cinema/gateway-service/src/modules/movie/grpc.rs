@@ -12,7 +12,7 @@ use tonic::{
     transport::{Channel, Endpoint},
 };
 
-use crate::shared::request_id::RequestId;
+use crate::shared::middleware::request_id::RequestId;
 
 pub(super) const MOVIE_ENDPOINT: ProviderToken<Endpoint> = ProviderToken::new("MOVIE_PACKAGE");
 
