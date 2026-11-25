@@ -84,6 +84,7 @@ async fn can_embed_the_document_without_exposing_raw_routes() {
         .into_router();
     let (status, html) = get(&router, "/docs/").await;
     assert_eq!(status, 200);
-    assert!(html.contains("\"spec\":{\"info\":"));
+    assert!(html.contains("\"spec\":{"));
+    assert!(html.contains("\"openapi\":\"3.1.0\""));
     assert_eq!(get(&router, "/docs/openapi.json").await.0, 404);
 }
