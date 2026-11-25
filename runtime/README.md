@@ -40,8 +40,8 @@ arcadia-macros = "0.2.0"
 ```
 
 ```bash
-cargo add arcadia-framework@0.1.7
-cargo add arcadia-macros@0.1.7
+cargo add arcadia-framework@0.2.0
+cargo add arcadia-macros@0.2.0
 ```
 
 ### Git release
@@ -52,7 +52,7 @@ arcadia-framework = { git = "https://github.com/azomura/arcadia-framework.git", 
 ```
 
 ```bash
-cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --tag v0.1.7
+cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --tag v0.2.0
 ```
 
 ### Development branch
@@ -101,8 +101,8 @@ arcadia-macros = "0.2.0"
 ```
 
 ```bash
-cargo add arcadia-framework@0.1.7
-cargo add arcadia-macros@0.1.7
+cargo add arcadia-framework@0.2.0
+cargo add arcadia-macros@0.2.0
 ```
 
 ### Git-релиз
@@ -113,7 +113,7 @@ arcadia-framework = { git = "https://github.com/azomura/arcadia-framework.git", 
 ```
 
 ```bash
-cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --tag v0.1.7
+cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --tag v0.2.0
 ```
 
 ### Development-ветка

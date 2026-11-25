@@ -46,6 +46,11 @@ def main() -> None:
             text = re.sub(r'(arcadia-framework = ")[0-9]+\.[0-9]+\.[0-9]+("?)', rf'\g<1>{updated}\g<2>', text)
             text = re.sub(r'(arcadia-macros = ")[0-9]+\.[0-9]+\.[0-9]+("?)', rf'\g<1>{updated}\g<2>', text)
             text = re.sub(r'(tag = "v)[0-9]+\.[0-9]+\.[0-9]+("?)', rf'\g<1>{updated}\g<2>', text)
+            text = re.sub(
+                r'((?:arcadia-framework|arcadia-macros)@|--tag v)\d+\.\d+\.\d+',
+                lambda match: f"{match[1]}{updated}",
+                text,
+            )
             path.write_text(text)
         version = updated
 

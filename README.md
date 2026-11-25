@@ -31,8 +31,8 @@ arcadia-macros = "0.2.0"
 ```
 
 ```bash
-cargo add arcadia-framework@0.1.7
-cargo add arcadia-macros@0.1.7
+cargo add arcadia-framework@0.2.0
+cargo add arcadia-macros@0.2.0
 ```
 
 ### Install a Git release
@@ -44,8 +44,8 @@ arcadia-macros = { git = "https://github.com/azomura/arcadia-framework.git", tag
 ```
 
 ```bash
-cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --tag v0.1.7
-cargo add arcadia-macros --git https://github.com/azomura/arcadia-framework.git --tag v0.1.7
+cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --tag v0.2.0
+cargo add arcadia-macros --git https://github.com/azomura/arcadia-framework.git --tag v0.2.0
 ```
 
 ### Install the development branch
@@ -104,8 +104,8 @@ arcadia-macros = "0.2.0"
 ```
 
 ```bash
-cargo add arcadia-framework@0.1.7
-cargo add arcadia-macros@0.1.7
+cargo add arcadia-framework@0.2.0
+cargo add arcadia-macros@0.2.0
 ```
 
 ### Установка Git-релиза
@@ -117,8 +117,8 @@ arcadia-macros = { git = "https://github.com/azomura/arcadia-framework.git", tag
 ```
 
 ```bash
-cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --tag v0.1.7
-cargo add arcadia-macros --git https://github.com/azomura/arcadia-framework.git --tag v0.1.7
+cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --tag v0.2.0
+cargo add arcadia-macros --git https://github.com/azomura/arcadia-framework.git --tag v0.2.0
 ```
 
 ### Установка development-ветки
