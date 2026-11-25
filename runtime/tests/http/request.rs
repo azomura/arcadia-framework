@@ -1,3 +1,5 @@
+mod diagnostics;
+
 use arcadia_framework::application::request::{RequestExtension, context};
 use arcadia_framework::{Container, Injected, InjectedToken, ProviderToken, RequestContainer};
 use axum::{
