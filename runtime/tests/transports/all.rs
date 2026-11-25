@@ -1,3 +1,5 @@
+mod websocket_disconnect;
+
 use std::{
     future::Future,
     pin::Pin,
