@@ -1,10 +1,9 @@
-use axum::{Router, middleware};
+use axum::Router;
 use std::net::SocketAddr;
 
 use crate::{
     core::logger::{Logger, init_global},
-    http::HttpPipeline,
-    routing::log_request,
+    http::{HttpPipeline, response::ResponseLayer},
 };
 
 pub mod container;
@@ -15,6 +14,7 @@ mod lazy;
 mod lifecycle;
 mod module_ref;
 pub mod request;
+mod response;
 mod scope;
 mod swagger;
 
@@ -34,6 +34,7 @@ pub struct Application {
     container: Container,
     router: Router,
     documentation: Option<String>,
+    response_layer: ResponseLayer,
     _logger: &'static Logger,
 }
 
@@ -44,7 +45,13 @@ impl Application {
         });
         container.initialize();
         tracing::info!(log_kind = "SUCCESS", "Application initialized");
-        Self { container, router: router.fallback(not_found), documentation: None, _logger: logger }
+        Self {
+            container,
+            router: router.fallback(not_found),
+            documentation: None,
+            response_layer: ResponseLayer::default(),
+            _logger: logger,
+        }
     }
 
     pub fn documentation(mut self, enabled: bool) -> Self {
@@ -60,10 +67,6 @@ impl Application {
     pub fn configure_router(mut self, configure: impl FnOnce(Router) -> Router) -> Self {
         self.router = configure(self.router);
         self
-    }
-
-    pub fn into_router(self) -> Router {
-        self.router.layer(middleware::from_fn(log_request))
     }
 
     pub fn container(&self) -> &Container {

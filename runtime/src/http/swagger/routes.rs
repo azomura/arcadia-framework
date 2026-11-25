@@ -1,6 +1,6 @@
 use std::{io, sync::Arc};
 
-use axum::{Router, body::Bytes, routing::get};
+use axum::{Router, body::Bytes, middleware, response::Response, routing::get};
 use utoipa::openapi::OpenApi;
 
 use super::{
@@ -49,6 +49,10 @@ pub(crate) fn router(
     }
 
     let ui_path = paths.ui_slash.or(paths.ui);
+    let router = router.layer(middleware::map_response(|mut response: Response| async move {
+        response.extensions_mut().insert(super::super::response::PreserveResponse);
+        response
+    }));
     Ok((router.with_state(Arc::new(Docs { options, document, page })), ui_path))
 }
 
