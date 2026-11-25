@@ -29,12 +29,17 @@ fn configures_the_custom_envelopes_and_request_headers() {
     };
     let success = formatting.success.unwrap()(&context, json!({"value": 1}));
     let keys = success.as_object().unwrap().keys().map(String::as_str).collect::<Vec<_>>();
-    assert_eq!(keys, ["request", "data"]);
-    assert_eq!(success["request"]["requestId"], "demo");
-    assert_eq!(success["request"]["duration"], "7.00 ms");
+    assert_eq!(
+        keys,
+        ["requestId", "clientIp", "language", "path", "method", "status", "duration", "data"]
+    );
+    assert_eq!(success["requestId"], "demo");
+    assert_eq!(success["duration"], "7.00 ms");
     assert_eq!(success["data"]["value"], 1);
 
     let error = formatting.error.unwrap()(&context, json!({"message": "Invalid request"}));
+    assert_eq!(error["requestId"], "demo");
+    assert!(error.get("request").is_none());
     assert_eq!(error["error"]["message"], "Invalid request");
 }
 

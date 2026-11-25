@@ -34,12 +34,14 @@ impl From<&ResponseContext> for RequestDetails {
 
 #[derive(Serialize, ToSchema)]
 pub struct SuccessEnvelope {
+    #[serde(flatten)]
     request: RequestDetails,
     data: Value,
 }
 
 #[derive(Serialize, ToSchema)]
 pub struct ErrorEnvelope {
+    #[serde(flatten)]
     request: RequestDetails,
     error: Value,
 }
