@@ -123,3 +123,7 @@ path = "tests/routing/context.rs"
 [[test]]
 name = "transports"
 path = "tests/transports/all.rs"
+
+[[test]]
+name = "http_response_formatting"
+path = "tests/http/response_formatting.rs"
