@@ -6,11 +6,16 @@
 
 ## Запуск
 
-Из корня Arcadia в двух терминалах:
+Из корня Arcadia откройте два терминала. У каждого сервиса свой рабочий каталог и свой dotenv:
 
 ```powershell
-cargo run --locked --manifest-path examples/tea-cinema/Cargo.toml --bin movie-service
-cargo run --locked --manifest-path examples/tea-cinema/Cargo.toml --bin gateway-service
+# Терминал 1
+Set-Location examples/tea-cinema/movie-service
+cargo run --locked --manifest-path ../Cargo.toml --bin movie-service
+
+# Терминал 2
+Set-Location examples/tea-cinema/gateway-service
+cargo run --locked --manifest-path ../Cargo.toml --bin gateway-service
 ```
 
 ```powershell
@@ -18,9 +23,15 @@ Invoke-RestMethod 'http://127.0.0.1:3000/movies?category=drama&limit=1'
 Invoke-RestMethod 'http://127.0.0.1:3000/movies/the-last-platform' -Headers @{'X-Request-ID'='catalog-1'}
 ```
 
-В каталоге две записи в памяти. Для подключения исходного NestJS movie-service задайте шлюзу
-`MOVIE_GRPC_URL` с адресом его gRPC-порта. Остальные настройки — `HTTP_ADDR` и
-`MOVIE_GRPC_ADDR`. Их можно задать переменными окружения или через `.env` в рабочем каталоге.
+В каталоге две записи в памяти. Gateway читает `HTTP_HOST`, `HTTP_PORT`, `HTTP_CORS`
+и `MOVIE_GRPC_URL`. Movie-service читает `GRPC_HOST` и `GRPC_PORT`.
+По умолчанию оба сервиса слушают loopback, gateway на порту 3000 и movie-service на 50051.
+
+Слои загружаются в порядке `.env` → `.env.<NODE_ENV>` → `.env.<NODE_ENV>.local` →
+переменные процесса. Если `NODE_ENV` отсутствует, используется окружение Arcadia.
+Файлы необязательны. В `HTTP_CORS` перечислите через запятую разрешённые origin.
+Фабрика Passport читает `PASSPORT_SECRET_KEY`, конфиг cookie — `COOKIES_SECRET`.
+Маршруты каталога остаются публичными.
 
 ## Устройство бэкенда
 
@@ -32,7 +43,8 @@ gateway-service/src/
     module.rs
     controller.rs
     grpc.rs
-  shared/request_id.rs
+  core/config/ {env/, interface/, validators/, mod.rs}
+  shared/middleware/request_id.rs
 movie-service/src/
   main.rs
   core/app_module.rs
@@ -42,11 +54,7 @@ movie-service/src/
     controller.rs
     service.rs
     repository.rs
-src/config/
-  mod.rs
-  env/
-  interface/
-  validators/
+  core/config/ {env/, interface/, validators/, mod.rs}
 contracts/proto/movie.proto
 ```
 
@@ -57,8 +65,8 @@ contracts/proto/movie.proto
 поиск и фильтрацию через репозиторий.
 
 `config/mod.rs` — точка входа. `env` читает переменные и файлы, `interface` объявляет
-типизированный конфиг, `validators` преобразует и проверяет значения. Когда у сервисов
-появятся самостоятельные пакеты и настройки, эта структура переносится в каждый пакет.
+типизированный конфиг, alidators преобразует и проверяет значения.
+Каждый сервис загружает собственную секцию через BaseConfig Arcadia.
 
 ## Карта исходного проекта
 
