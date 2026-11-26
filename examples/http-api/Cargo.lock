@@ -21,6 +21,7 @@ dependencies = [
  "serde_json",
  "time",
  "tokio",
+ "tower",
  "tracing",
  "tracing-appender",
  "tracing-subscriber",
