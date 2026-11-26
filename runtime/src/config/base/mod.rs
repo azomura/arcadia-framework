@@ -1,7 +1,8 @@
 use std::{ffi::OsString, sync::Arc};
 
-use super::{ConfigError, ConfigValues};
+use super::{ConfigError, ConfigOptions, ConfigValues};
 
+mod layers;
 mod project_paths;
 mod reader;
 
@@ -11,6 +12,7 @@ pub use project_paths::{Environment, ProjectPaths};
 pub struct BaseConfig {
     paths: Arc<ProjectPaths>,
     pub(super) values: Arc<ConfigValues>,
+    options: ConfigOptions,
 }
 
 impl BaseConfig {
@@ -18,19 +20,6 @@ impl BaseConfig {
         crate::core::logger::init_global("logs")
             .map_err(|error| ConfigError::new("LOGGER", format!("critical: {error}")))?;
         Self::from_values(std::env::vars_os(), ProjectPaths::discover())
-    }
-
-    /// Read the process environment and optional dotenv layers at the given root.
-    pub fn from_layered_env(root: impl Into<std::path::PathBuf>) -> Result<Self, ConfigError> {
-        let name = match std::env::var("NODE_ENV") {
-            Ok(name) => Some(name),
-            Err(std::env::VarError::NotPresent) => None,
-            Err(std::env::VarError::NotUnicode(_)) => {
-                return Err(ConfigError::new("NODE_ENV", "must contain valid Unicode"));
-            }
-        };
-        let paths = ProjectPaths::layered(root, name.as_deref())?;
-        Self::from_optional_files(std::env::vars_os(), paths)
     }
 
     pub fn from_optional_files(
@@ -43,7 +32,11 @@ impl BaseConfig {
             );
         }
         let values = ConfigValues::new(values).with_files(paths.env_files())?;
-        Ok(Self { paths: Arc::new(paths), values: Arc::new(values) })
+        Ok(Self {
+            paths: Arc::new(paths),
+            values: Arc::new(values),
+            options: ConfigOptions::default(),
+        })
     }
 
     pub fn from_values(

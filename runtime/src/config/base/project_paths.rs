@@ -91,6 +91,10 @@ impl ProjectPaths {
         Ok(Self { root, environment, env_files })
     }
 
+    pub(super) fn process_only(root: impl Into<PathBuf>) -> Self {
+        Self { root: root.into(), environment: Environment::current(), env_files: Vec::new() }
+    }
+
     pub fn root(&self) -> &Path {
         &self.root
     }
