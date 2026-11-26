@@ -1,4 +1,5 @@
 mod layered;
+mod strict;
 
 #[cfg(unix)]
 use std::os::unix::ffi::OsStringExt;

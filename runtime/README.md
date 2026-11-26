@@ -272,6 +272,37 @@ Declare a `default` response explicitly to document an error fallback.
 You can mix presets with standard Utoipa entries for custom descriptions,
 headers, or media types. Presets affect only the OpenAPI document.
 
+## Strict configuration
+
+Use `BaseConfig::read_text` for required text and `read_with` for values that
+need typed parsing. Missing fields fail unless the field defines a default.
+Text validation rejects empty values and scalar spellings such as `true` and
+`42`. Dotenv and process environment values arrive as strings, so quoting a
+scalar in a dotenv file does not change this policy. Use
+`validate_non_empty_text` for opaque tokens that may contain only digits.
+
+```rust,ignore
+let label = source.read_text(&field)?;
+source.check_rule(|| {
+    if label.contains(':') || label.contains('#') {
+        Ok(())
+    } else {
+        Err(ConfigError::new(field.name, "must contain ':' or '#'"))
+    }
+})?;
+```
+
+An application can pass `ConfigOptions::from_args(std::env::args_os().skip(1))`
+to `BaseConfig::from_layered_env_with`. The available flags each emit a warning
+when a logger is active:
+
+- `--allow-scalar-text` accepts boolean and numeric spellings in `read_text`.
+- `--skip-config-rules` skips application rules registered through `check_rule`.
+- `--skip-env-files` loads only the process environment.
+
+Required fields and typed parsers stay checked in every mode. Rust checks
+source types before the application starts.
+
 ## Grouping middleware
 
 A configuration function can return a single `MiddlewareOptions` value.
