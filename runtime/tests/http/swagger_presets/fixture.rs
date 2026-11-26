@@ -3,9 +3,16 @@ use arcadia_framework::{
     http::{HttpResult, response::ResponseFormatting},
 };
 use arcadia_macros::{controller, injectable, module};
-use axum::{Json, Router, http::StatusCode};
+use axum::{
+    Json, Router,
+    body::{Body, to_bytes},
+    http::{Request, StatusCode},
+};
 use serde::Serialize;
+use serde_json::Value;
+use tower::ServiceExt;
 use utoipa::ToSchema;
+
 #[derive(Serialize, ToSchema)]
 struct Item {
     id: u32,
@@ -29,10 +36,10 @@ impl PresetController {
 #[controller]
 impl PresetController {
     #[get("/items")]
-    #[utoipa::path(description = "Returns the list of items.", responses(
+    #[utoipa::path(operation_id = "getItems", description = "Returns the list of items.", responses(
         (preset::Ok<ItemList>, link = "getItemHeaders"),
         preset::BadRequest,
-        preset::BadGateway,
+        (preset::BadGateway),
         preset::Conflict<Item>,
         (preset::Forbidden,
             example = json!({"error": "item_private", "message": "This item is private."}),
@@ -74,4 +81,10 @@ pub(super) fn router(formatting: ResponseFormatting) -> Router {
         .swagger(PresetModule::openapi())
         .response_formatting(formatting)
         .into_router()
+}
+
+pub(super) async fn get_json(router: &Router, path: &str) -> Value {
+    let request = Request::builder().uri(path).body(Body::empty()).unwrap();
+    let response = router.clone().oneshot(request).await.unwrap();
+    serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap()).unwrap()
 }

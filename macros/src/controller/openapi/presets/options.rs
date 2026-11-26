@@ -1,6 +1,10 @@
 use proc_macro2::TokenStream;
 use quote::quote;
-use syn::{Ident, Meta, Token, TypePath, parse::Parser, punctuated::Punctuated};
+use syn::{Expr, Ident, Meta, Token, TypePath, parse::Parser, punctuated::Punctuated};
+
+pub(super) fn operation_link(target: &Expr) -> TokenStream {
+    quote!(links((#target = (operation_id = #target))))
+}
 
 #[derive(Default)]
 pub(super) struct Options {
@@ -23,6 +27,9 @@ impl Options {
         }
 
         let path = input.parse()?;
+        if input.is_empty() {
+            return Ok(Some((path, Self::default())));
+        }
         input.parse::<Token![,]>()?;
         let arguments = Punctuated::<Meta, Token![,]>::parse_terminated(input)?;
         let mut options = Self::default();
@@ -40,8 +47,7 @@ impl Options {
                 Meta::NameValue(value)
                     if value.path.is_ident("link") && options.links.is_none() =>
                 {
-                    let target = value.value;
-                    options.links = Some(quote!(links((#target = (operation_id = #target)))));
+                    options.links = Some(operation_link(&value.value));
                 }
                 Meta::NameValue(value)
                     if value.path.is_ident("example") && options.example.is_none() =>

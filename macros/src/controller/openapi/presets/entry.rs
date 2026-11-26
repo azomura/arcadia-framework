@@ -5,7 +5,10 @@ use syn::{
     parse::{Parse, ParseStream},
 };
 
-use super::{options::Options, status};
+use super::{
+    options::{Options, operation_link},
+    status,
+};
 
 pub(super) enum Entry {
     Tuple(Group),
@@ -28,7 +31,7 @@ impl Parse for Entry {
 
 impl Entry {
     pub(super) fn expand(
-        self, head: bool, operation_description: Option<&Expr>,
+        self, head: bool, operation_description: Option<&Expr>, operation_id: Option<&Expr>,
     ) -> syn::Result<TokenStream> {
         let (path, options) = match self {
             Self::Type(path, options) => (path, options),
@@ -81,7 +84,10 @@ impl Entry {
             .example
             .or_else(|| default_error.then(|| status::example(code, description)))
             .map(|value| quote!(, example = #value));
-        let links = options.links.map(|links| quote!(, #links));
+        let links = options
+            .links
+            .or_else(|| operation_id.map(operation_link))
+            .map(|links| quote!(, #links));
         Ok(quote_spanned!(preset.ident.span()=>
             (status = #code, description = #summary #body #links #example)
         ))

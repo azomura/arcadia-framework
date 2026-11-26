@@ -1,19 +1,8 @@
 mod fixture;
 
 use arcadia_framework::http::response::ResponseFormatting;
-use axum::{
-    Router,
-    body::{Body, to_bytes},
-    http::{Method, Request},
-};
-use fixture::router;
-use serde_json::{Value, json};
-use tower::ServiceExt;
-async fn get_json(router: &Router, path: &str) -> Value {
-    let request = Request::builder().method(Method::GET).uri(path).body(Body::empty()).unwrap();
-    let response = router.clone().oneshot(request).await.unwrap();
-    serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap()).unwrap()
-}
+use fixture::{get_json, router};
+use serde_json::json;
 
 #[tokio::test]
 async fn response_presets_document_statuses_and_register_nested_schema_dependencies() {
@@ -29,7 +18,10 @@ async fn response_presets_document_statuses_and_register_nested_schema_dependenc
         responses["200"]["links"]["getItemHeaders"]["description"],
         "Returns the headers for the list of items."
     );
-    assert!(responses["502"].get("links").is_none());
+    for status in ["400", "409", "502"] {
+        assert_eq!(responses[status]["links"]["getItems"]["operationId"], "getItems");
+    }
+    assert!(responses["304"].get("links").is_none());
     assert_eq!(responses["403"]["links"]["headers"]["description"], "Read the response headers.");
     assert_eq!(
         responses["200"]["content"]["application/json"]["schema"]["$ref"],
@@ -88,6 +80,11 @@ async fn response_presets_follow_the_envelope_and_preserve_bodyless_and_partial_
     {
         assert!(path[method]["responses"][status].get("content").is_none());
     }
+    assert!(path["delete"]["responses"]["204"].get("links").is_none());
+    assert_eq!(
+        path["head"]["responses"]["400"]["links"]["getItemHeaders"]["operationId"],
+        "getItemHeaders"
+    );
     assert_eq!(
         path["delete"]["responses"]["206"]["content"]["application/json"]["schema"]["$ref"],
         "#/components/schemas/Item"
