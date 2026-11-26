@@ -1,3 +1,5 @@
+#[path = "swagger_document_urls.rs"]
+mod document_urls;
 #[path = "swagger_envelopes.rs"]
 mod envelopes;
 

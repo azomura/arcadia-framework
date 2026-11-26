@@ -64,7 +64,7 @@ fn build_page(options: &SwaggerOptions, paths: &Paths) -> io::Result<Page> {
     }
 
     let assets = Assets::load(options.custom_ui_path.as_deref())?;
-    let url = options.swagger_url.as_deref().or(paths.json.as_deref()).or(paths.yaml.as_deref());
+    let url = paths.document_url(options);
     let oauth = paths.oauth.as_deref();
     let custom_source = ["url", "urls", "spec", "configUrl"]
         .iter()

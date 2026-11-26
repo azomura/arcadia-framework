@@ -26,7 +26,7 @@ impl Paths {
                 "json",
             )?,
             yaml: document_path(
-                options.raw_yaml,
+                options.raw_yaml || options.yaml_document_url.is_some(),
                 options.yaml_document_url.as_deref(),
                 prefix,
                 path,
@@ -45,6 +45,18 @@ impl Paths {
             return Err(io::Error::new(io::ErrorKind::InvalidInput, "duplicate Swagger route"));
         }
         Ok(paths)
+    }
+
+    pub fn document_url<'a>(&'a self, options: &'a SwaggerOptions) -> Option<&'a str> {
+        let json = self.json.as_deref();
+        let yaml = self.yaml.as_deref();
+        options
+            .swagger_url
+            .as_deref()
+            .or_else(|| json.filter(|_| options.json_document_url.is_some()))
+            .or_else(|| yaml.filter(|_| options.yaml_document_url.is_some()))
+            .or(json)
+            .or(yaml)
     }
 }
 
