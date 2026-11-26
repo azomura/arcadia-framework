@@ -1,6 +1,7 @@
 use std::{io, sync::Arc};
 
 use axum::{Router, body::Bytes, middleware, response::Response, routing::get};
+use tokio::sync::OnceCell;
 use utoipa::openapi::OpenApi;
 
 use super::{
@@ -24,14 +25,14 @@ struct Docs {
 enum Page {
     Disabled,
     Static(Bytes),
-    Embedded(Assets, Option<String>),
+    Embedded(Assets, Option<String>, OnceCell<Bytes>),
 }
 
 pub(crate) fn router(
     document: OpenApi, options: SwaggerOptions,
 ) -> io::Result<(Router, Option<String>)> {
     let paths = Paths::new(&options)?;
-    let page = build_page(&options, &paths, &document)?;
+    let page = build_page(&options, &paths)?;
     let mut router = Router::new();
     if let Some(path) = paths.oauth {
         let html =
@@ -56,7 +57,7 @@ pub(crate) fn router(
     Ok((router.with_state(Arc::new(Docs { options, document, page })), ui_path))
 }
 
-fn build_page(options: &SwaggerOptions, paths: &Paths, document: &OpenApi) -> io::Result<Page> {
+fn build_page(options: &SwaggerOptions, paths: &Paths) -> io::Result<Page> {
     if !options.ui {
         return Ok(Page::Disabled);
     }
@@ -67,10 +68,9 @@ fn build_page(options: &SwaggerOptions, paths: &Paths, document: &OpenApi) -> io
     let custom_source = ["url", "urls", "spec", "configUrl"]
         .iter()
         .any(|key| options.swagger_options.contains_key(*key));
-    if url.is_none() && !custom_source && options.patch_document_on_request.is_some() {
-        return Ok(Page::Embedded(assets, paths.oauth.clone()));
+    if url.is_none() && !custom_source {
+        return Ok(Page::Embedded(assets, paths.oauth.clone(), OnceCell::new()));
     }
 
-    let inline = (url.is_none() && !custom_source).then_some(document);
-    Ok(Page::Static(Bytes::from(page::render(options, &assets, url, oauth, inline))))
+    Ok(Page::Static(Bytes::from(page::render(options, &assets, url, oauth, None))))
 }
