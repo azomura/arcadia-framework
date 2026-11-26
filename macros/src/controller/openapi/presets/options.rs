@@ -6,6 +6,7 @@ use syn::{Ident, Meta, Token, TypePath, parse::Parser, punctuated::Punctuated};
 pub(super) struct Options {
     pub(super) description: Option<TokenStream>,
     pub(super) links: Option<TokenStream>,
+    pub(super) example: Option<TokenStream>,
 }
 
 impl Options {
@@ -36,10 +37,22 @@ impl Options {
                 Meta::List(ref list) if list.path.is_ident("links") && options.links.is_none() => {
                     options.links = Some(quote!(#argument));
                 }
+                Meta::NameValue(value)
+                    if value.path.is_ident("link") && options.links.is_none() =>
+                {
+                    let target = value.value;
+                    options.links = Some(quote!(links((#target = (operation_id = #target)))));
+                }
+                Meta::NameValue(value)
+                    if value.path.is_ident("example") && options.example.is_none() =>
+                {
+                    let example = value.value;
+                    options.example = Some(quote!(#example));
+                }
                 _ => {
                     return Err(syn::Error::new_spanned(
                         argument,
-                        "expected description or links, each specified at most once",
+                        "expected description, example, or one of link and links",
                     ));
                 }
             }

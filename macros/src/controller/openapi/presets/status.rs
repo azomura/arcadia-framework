@@ -1,3 +1,21 @@
+use proc_macro2::TokenStream;
+use quote::quote;
+
+pub(super) fn example(status: u16, description: &str) -> TokenStream {
+    let code = description.replace('\'', "").to_ascii_lowercase();
+    let code = code
+        .split(|character: char| !character.is_ascii_alphanumeric())
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join("_");
+    let message = match status {
+        400 => "The request is invalid. Check the submitted fields and try again.",
+        502 => "The server received an invalid response from an upstream service.",
+        _ => description,
+    };
+    quote!(json!({"error": #code, "message": #message}))
+}
+
 pub(super) fn lookup(name: &str) -> Option<(u16, &'static str)> {
     Some(match name {
         "Ok" => (200, "OK"),

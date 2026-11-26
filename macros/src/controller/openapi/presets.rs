@@ -1,6 +1,6 @@
 use proc_macro2::{Delimiter, Group, TokenStream, TokenTree};
 use quote::quote;
-use syn::{Token, parse::Parser, punctuated::Punctuated};
+use syn::{Expr, Ident, Token, parse::Parser, punctuated::Punctuated};
 
 mod entry;
 mod options;
@@ -9,6 +9,7 @@ mod status;
 use entry::Entry;
 
 pub(super) fn expand(arguments: &TokenStream, head: bool) -> syn::Result<TokenStream> {
+    let description = operation_description(arguments)?;
     let mut expanded = TokenStream::new();
     let mut tokens = arguments.clone().into_iter().peekable();
     let mut argument_start = true;
@@ -21,7 +22,7 @@ pub(super) fn expand(arguments: &TokenStream, head: bool) -> syn::Result<TokenSt
             let responses = Punctuated::<Entry, Token![,]>::parse_terminated
                 .parse2(group.stream())?
                 .into_iter()
-                .map(|entry| entry.expand(head))
+                .map(|entry| entry.expand(head, description.as_ref()))
                 .collect::<syn::Result<Vec<_>>>()?;
             let mut group_out = Group::new(Delimiter::Parenthesis, quote!(#(#responses),*));
             group_out.set_span(group.span());
@@ -33,4 +34,23 @@ pub(super) fn expand(arguments: &TokenStream, head: bool) -> syn::Result<TokenSt
         }
     }
     Ok(expanded)
+}
+
+fn operation_description(arguments: &TokenStream) -> syn::Result<Option<Expr>> {
+    let mut start = true;
+    let mut tokens = arguments.clone().into_iter();
+    while let Some(token) = tokens.next() {
+        if start && matches!(&token, TokenTree::Ident(name) if name == "description") {
+            return (|input: syn::parse::ParseStream| {
+                input.parse::<Ident>()?;
+                input.parse::<Token![=]>()?;
+                let description = input.parse()?;
+                input.parse::<TokenStream>()?;
+                Ok(Some(description))
+            })
+            .parse2(std::iter::once(token).chain(tokens).collect());
+        }
+        start = matches!(token, TokenTree::Punct(punct) if punct.as_char() == ',');
+    }
+    Ok(None)
 }

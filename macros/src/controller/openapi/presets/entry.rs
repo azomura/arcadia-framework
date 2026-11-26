@@ -1,7 +1,7 @@
 use proc_macro2::{Group, TokenStream};
 use quote::{quote, quote_spanned};
 use syn::{
-    GenericArgument, PathArguments, TypePath,
+    Expr, GenericArgument, PathArguments, TypePath,
     parse::{Parse, ParseStream},
 };
 
@@ -27,7 +27,9 @@ impl Parse for Entry {
 }
 
 impl Entry {
-    pub(super) fn expand(self, head: bool) -> syn::Result<TokenStream> {
+    pub(super) fn expand(
+        self, head: bool, operation_description: Option<&Expr>,
+    ) -> syn::Result<TokenStream> {
         let (path, options) = match self {
             Self::Type(path, options) => (path, options),
             Self::Tuple(group) => return Ok(quote!(#group)),
@@ -58,21 +60,30 @@ impl Entry {
                 return Err(syn::Error::new_spanned(arguments, "expected one body type"));
             }
         };
-        if (head || matches!(code, 204 | 205)) && body.is_some() {
+        if (head || matches!(code, 204 | 205)) && (body.is_some() || options.example.is_some()) {
             return Err(syn::Error::new_spanned(preset, "this response cannot have a body"));
         }
 
+        let default_error = body.is_none() && code >= 400 && !head;
         let body = match body {
             Some(body) => quote!(, body = #body),
-            None if code >= 400 && !head => {
+            None if default_error => {
                 quote!(, body = inline(::arcadia_framework::http::HttpErrorBody))
             }
             None => quote!(),
         };
-        let description = options.description.unwrap_or_else(|| quote!(#description));
+        let inherited = operation_description.filter(|_| code < 300);
+        let summary = options
+            .description
+            .or_else(|| inherited.map(|value| quote!(#value)))
+            .unwrap_or_else(|| quote!(#description));
+        let example = options
+            .example
+            .or_else(|| default_error.then(|| status::example(code, description)))
+            .map(|value| quote!(, example = #value));
         let links = options.links.map(|links| quote!(, #links));
         Ok(quote_spanned!(preset.ident.span()=>
-            (status = #code, description = #description #body #links)
+            (status = #code, description = #summary #body #links #example)
         ))
     }
 }
