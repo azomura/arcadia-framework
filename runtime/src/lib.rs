@@ -9,7 +9,8 @@ pub mod transports;
 
 pub use application::{
     Application, ApplicationFactory, Container, Injectable, Injected, InjectedToken, Lazy,
-    Lifecycle, ModuleRef, ProviderToken, RequestContainer, RequestExtension, Scope,
+    Lifecycle, MiddlewareOptions, ModuleRef, ProviderToken, RequestContainer, RequestExtension,
+    Scope,
 };
 pub use discovery::{DiscoveryService, ProviderDescriptor};
 pub use http::HttpException;

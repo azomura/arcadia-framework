@@ -6,6 +6,8 @@ mod envelopes;
 mod logs;
 #[path = "response_formatting/metadata.rs"]
 mod metadata;
+#[path = "response_formatting/middleware.rs"]
+mod middleware;
 #[path = "response_formatting/protocol.rs"]
 mod protocol;
 
