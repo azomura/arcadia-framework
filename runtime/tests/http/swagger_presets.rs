@@ -22,10 +22,15 @@ async fn response_presets_document_statuses_and_register_nested_schema_dependenc
     let responses = &spec["paths"]["/items"]["get"]["responses"];
     assert_eq!(responses["200"]["description"], "Returns the list of items.");
     assert_eq!(
-        responses["200"]["links"]["itemHeaders"]["operationId"],
+        responses["200"]["links"]["getItemHeaders"]["operationId"],
         spec["paths"]["/items"]["head"]["operationId"]
     );
+    assert_eq!(
+        responses["200"]["links"]["getItemHeaders"]["description"],
+        "Returns the headers for the list of items."
+    );
     assert!(responses["502"].get("links").is_none());
+    assert_eq!(responses["403"]["links"]["headers"]["description"], "Read the response headers.");
     assert_eq!(
         responses["200"]["content"]["application/json"]["schema"]["$ref"],
         "#/components/schemas/ItemList"
@@ -43,6 +48,7 @@ async fn response_presets_document_statuses_and_register_nested_schema_dependenc
     let bad_request = &responses["400"]["content"]["application/json"]["schema"];
     assert_eq!(bad_request["properties"]["error"]["type"], "string");
     assert_eq!(bad_request["properties"]["message"]["type"], "string");
+    assert_eq!(responses["400"]["content"]["application/json"]["example"]["error"], "bad_request");
     assert_eq!(
         get_json(&router, "/items").await,
         json!({"error": "bad_request", "message": "Invalid filter"})
@@ -61,6 +67,14 @@ async fn response_presets_follow_the_envelope_and_preserve_bodyless_and_partial_
     );
     let error = &get["400"]["content"]["application/json"]["schema"]["properties"]["error"];
     assert_eq!(error["properties"]["message"]["type"], "string");
+    assert_eq!(error["examples"][0]["error"], "bad_request");
+    let forbidden = &get["403"]["content"]["application/json"]["schema"]["properties"]["error"];
+    assert_eq!(forbidden["examples"][0]["error"], "item_private");
+    assert_eq!(
+        get["400"]["content"]["application/json"]["schema"]["properties"]["meta"]["properties"]["status"]
+            ["examples"][0],
+        400
+    );
     let fallback = &get["default"];
     assert_eq!(fallback["description"], "A documented fallback");
     assert_eq!(

@@ -29,14 +29,18 @@ impl PresetController {
 #[controller]
 impl PresetController {
     #[get("/items")]
-    #[utoipa::path(responses(
-        (preset::Ok<ItemList>,
-            description = "Returns the list of items.",
-            links(("itemHeaders" = (operation_id = "getItemHeaders")))
-        ),
+    #[utoipa::path(description = "Returns the list of items.", responses(
+        (preset::Ok<ItemList>, link = "getItemHeaders"),
         preset::BadRequest,
         preset::BadGateway,
         preset::Conflict<Item>,
+        (preset::Forbidden,
+            example = json!({"error": "item_private", "message": "This item is private."}),
+            links(("headers" = (
+                operation_id = "getItemHeaders",
+                description = "Read the response headers."
+            )))
+        ),
         (status = 304, description = "Unchanged"),
         (status = "default", description = "A documented fallback", body = Item),
     ))]
@@ -51,7 +55,11 @@ impl PresetController {
     }
 
     #[head("/items")]
-    #[utoipa::path(operation_id = "getItemHeaders", responses(preset::Ok, preset::BadRequest))]
+    #[utoipa::path(
+        operation_id = "getItemHeaders",
+        description = "Returns the headers for the list of items.",
+        responses(preset::Ok, preset::BadRequest)
+    )]
     fn headers(&self) -> StatusCode {
         StatusCode::OK
     }

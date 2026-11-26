@@ -240,15 +240,15 @@ Each preset supplies the status code and its default description.
 ```
 
 Give a preset a custom description and OpenAPI links by putting it in a tuple.
-An OpenAPI link points to a related operation by its `operation_id`.
+Use `link = "operationId"` to reference one operation by ID, or `links(...)` to
+set names, descriptions, or parameters explicitly. Links without a description
+use the target operation's description or summary.
 
 ```rust,ignore
-#[utoipa::path(responses(
-    (preset::Ok<ItemDto>,
-        description = "Returns the requested item.",
-        links(("itemHistory" = (operation_id = "getItemHistory")))
-    )
-))]
+#[utoipa::path(
+    description = "Returns the requested item.",
+    responses((preset::Ok<ItemDto>, link = "getItemHistory"), preset::BadRequest)
+)]
 ```
 
 Presets cover the assigned 2xx, 4xx, and 5xx statuses and include `ImATeapot` for
@@ -257,6 +257,10 @@ and `InternalServerError`. A success preset without a type documents a response
 without a body. Error presets use the JSON body of `HttpException` with `error`
 and `message` fields. Supply a type such as `preset::Conflict<ConflictDto>` when
 an endpoint returns a different JSON error body.
+Success presets reuse the operation description unless they provide their own.
+Error presets include a sample error code and message. Override the sample with
+`example = json!(...)` in a preset tuple. When a response envelope declares a
+`status` field, the generated example uses the documented HTTP status.
 
 The document applies the configured response schemas to those payloads. HEAD,
 204, and 205 presets have no body, and the schema for a 206 response stays raw.
