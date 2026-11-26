@@ -30,7 +30,10 @@ impl PresetController {
 impl PresetController {
     #[get("/items")]
     #[utoipa::path(responses(
-        preset::Ok<ItemList>,
+        (preset::Ok<ItemList>,
+            description = "Returns the list of items.",
+            links(("itemHeaders" = (operation_id = "getItemHeaders")))
+        ),
         preset::BadRequest,
         preset::BadGateway,
         preset::Conflict<Item>,
@@ -48,7 +51,7 @@ impl PresetController {
     }
 
     #[head("/items")]
-    #[utoipa::path(responses(preset::Ok, preset::BadRequest))]
+    #[utoipa::path(operation_id = "getItemHeaders", responses(preset::Ok, preset::BadRequest))]
     fn headers(&self) -> StatusCode {
         StatusCode::OK
     }

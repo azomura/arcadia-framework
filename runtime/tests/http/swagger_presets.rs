@@ -20,7 +20,12 @@ async fn response_presets_document_statuses_and_register_nested_schema_dependenc
     let router = router(ResponseFormatting::default());
     let spec = get_json(&router, "/docs/openapi.json").await;
     let responses = &spec["paths"]["/items"]["get"]["responses"];
-    assert_eq!(responses["200"]["description"], "OK");
+    assert_eq!(responses["200"]["description"], "Returns the list of items.");
+    assert_eq!(
+        responses["200"]["links"]["itemHeaders"]["operationId"],
+        spec["paths"]["/items"]["head"]["operationId"]
+    );
+    assert!(responses["502"].get("links").is_none());
     assert_eq!(
         responses["200"]["content"]["application/json"]["schema"]["$ref"],
         "#/components/schemas/ItemList"
