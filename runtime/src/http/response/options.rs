@@ -4,7 +4,7 @@ use axum::http::{HeaderName, StatusCode};
 use serde_json::{Value, json};
 
 use super::super::request_metadata::RequestMetadata;
-use super::format_duration;
+use super::{ResponseSchemas, format_duration};
 
 pub type ResponseFormatter = Arc<dyn Fn(&ResponseContext, Value) -> Value + Send + Sync>;
 pub type ResponseSelector = Arc<dyn Fn(&ResponseContext) -> bool + Send + Sync>;
@@ -44,6 +44,7 @@ pub struct ResponseFormatting {
     pub success: Option<ResponseFormatter>,
     pub error: Option<ResponseFormatter>,
     pub duration_header: Option<HeaderName>,
+    pub schemas: ResponseSchemas,
     pub max_body_bytes: usize,
     pub should_format: ResponseSelector,
 }
@@ -54,6 +55,7 @@ impl Default for ResponseFormatting {
             success: None,
             error: None,
             duration_header: None,
+            schemas: ResponseSchemas::default(),
             max_body_bytes: 1024 * 1024,
             should_format: Arc::new(|_| true),
         }
@@ -70,6 +72,7 @@ impl ResponseFormatting {
                 |context, error| json!({"meta": context.metadata(), "error": error}),
             )),
             duration_header: Some(HeaderName::from_static("x-response-time")),
+            schemas: ResponseSchemas::envelopes(),
             ..Self::default()
         }
     }

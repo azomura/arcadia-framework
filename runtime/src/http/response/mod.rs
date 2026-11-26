@@ -1,5 +1,6 @@
 mod body;
 mod options;
+mod schema;
 mod timing;
 
 use std::{sync::Arc, time::Instant};
@@ -14,6 +15,7 @@ use axum::{
 use super::request_metadata::{RequestMetadata, RequestMetadataOptions};
 
 pub use options::{ResponseContext, ResponseFormatter, ResponseFormatting, ResponseSelector};
+pub use schema::{ResponseEnvelopeSchema, ResponseSchemas};
 pub use timing::format_duration;
 
 /// Attach to a response to preserve its body when application-wide formatting is enabled.
@@ -32,6 +34,7 @@ pub(crate) async fn execute(
     let started = Instant::now();
     let metadata = RequestMetadata::read(&layer.metadata, &request);
     request.extensions_mut().insert(metadata.clone());
+    request.extensions_mut().insert(Arc::clone(&layer));
     let mut response = next.run(request).await;
     let context = ResponseContext {
         request: metadata,
