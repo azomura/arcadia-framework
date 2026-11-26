@@ -28,11 +28,8 @@ pub(crate) async fn log_request(request: Request, next: Next) -> Response {
     match status.as_u16() {
         500..=599 => {
             if let Some(diagnostic) = response.extensions().get::<ExceptionDiagnostic>() {
-                tracing::error!(
-                    failure = diagnostic.message,
-                    diagnostic = diagnostic.details,
-                    "{message}"
-                );
+                tracing::error!(failure = diagnostic.message, "{message}");
+                tracing::debug!(diagnostic = diagnostic.details, "{message}");
             } else {
                 tracing::error!("{message}");
             }

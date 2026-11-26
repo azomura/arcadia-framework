@@ -40,6 +40,7 @@ async fn request_logs_include_diagnostics_without_exposing_them_in_json() {
     let file = File::create(&path).unwrap();
     let subscriber = tracing_subscriber::fmt()
         .with_ansi(false)
+        .with_max_level(tracing::Level::DEBUG)
         .with_writer(move || file.try_clone().unwrap())
         .finish();
     let context = tracing::subscriber::set_default(subscriber);
@@ -54,6 +55,12 @@ async fn request_logs_include_diagnostics_without_exposing_them_in_json() {
     let contents = fs::read_to_string(&path).unwrap();
     fs::remove_file(path).unwrap();
     assert!(contents.contains("GET / 502"));
-    assert!(contents.contains("Could not connect"));
-    assert!(contents.contains("connection refused at 127.0.0.1:50051"));
+    let summary = contents.lines().find(|line| line.contains("ERROR")).unwrap();
+    assert!(summary.contains("Could not connect"));
+    assert!(!summary.contains("connection refused"));
+    let diagnostic = contents
+        .lines()
+        .find(|line| line.contains("connection refused at 127.0.0.1:50051"))
+        .unwrap();
+    assert!(diagnostic.contains("DEBUG"));
 }
