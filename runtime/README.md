@@ -243,6 +243,8 @@ Give a preset a custom description and OpenAPI links by putting it in a tuple.
 Use `link = "operationId"` to reference one operation by ID, or `links(...)` to
 set names, descriptions, or parameters explicitly. Links without a description
 use the target operation's description or summary.
+If the route sets `operation_id`, each preset links to that operation by
+default. Explicit `link` or `links` settings override this behavior.
 
 ```rust,ignore
 #[utoipa::path(
