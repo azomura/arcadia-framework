@@ -1,7 +1,7 @@
 use utoipa::openapi::{
     OpenApi, RefOr, Schema,
     path::Operation,
-    schema::{ObjectBuilder, SchemaType},
+    schema::{AllOfBuilder, ObjectBuilder, SchemaType},
 };
 
 use crate::http::response::{ResponseEnvelopeSchema, ResponseFormatting};
@@ -49,7 +49,18 @@ fn describe_operation(
             && let RefOr::T(response) = response
             && let Some(RefOr::T(content)) = response.content.get_mut("application/json")
         {
-            content.schema = Some(envelope.wrap(content.schema.take().unwrap_or_else(any_payload)));
+            let mut payload = content.schema.take().unwrap_or_else(any_payload);
+            if let Some(example) = content.example.take() {
+                match &mut payload {
+                    RefOr::T(Schema::Object(schema)) => schema.examples = vec![example],
+                    _ => {
+                        payload = RefOr::T(Schema::AllOf(
+                            AllOfBuilder::new().item(payload).examples([example]).build(),
+                        ));
+                    }
+                }
+            }
+            content.schema = Some(envelope.wrap(payload, status.parse().ok()));
         }
     }
 }

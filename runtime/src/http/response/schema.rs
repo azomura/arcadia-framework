@@ -1,3 +1,4 @@
+use serde_json::Value;
 use utoipa::openapi::{
     RefOr, Schema,
     schema::{AllOfBuilder, ObjectBuilder, Type},
@@ -43,14 +44,21 @@ impl ResponseEnvelopeSchema {
         }
     }
 
-    pub(crate) fn wrap(&self, payload: RefOr<Schema>) -> RefOr<Schema> {
+    pub(crate) fn wrap(&self, payload: RefOr<Schema>, status: Option<u16>) -> RefOr<Schema> {
         let fields =
             ObjectBuilder::new().property(&self.payload_key, payload).required(&self.payload_key);
+        let mut metadata = self.metadata.clone();
+        if let Some(status) = status
+            && let RefOr::T(Schema::Object(metadata)) = &mut metadata
+            && let Some(RefOr::T(Schema::Object(field))) = metadata.properties.get_mut("status")
+        {
+            field.examples = vec![Value::from(status)];
+        }
         match &self.metadata_key {
-            Some(key) => fields.property(key, self.metadata.clone()).required(key).into(),
-            None => RefOr::T(Schema::AllOf(
-                AllOfBuilder::new().item(self.metadata.clone()).item(fields).build(),
-            )),
+            Some(key) => fields.property(key, metadata).required(key).into(),
+            None => {
+                RefOr::T(Schema::AllOf(AllOfBuilder::new().item(metadata).item(fields).build()))
+            }
         }
     }
 }

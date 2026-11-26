@@ -7,7 +7,7 @@ use utoipa::openapi::OpenApi;
 use super::{
     SwaggerOptions,
     assets::{self, Assets},
-    page,
+    links, page,
     paths::Paths,
 };
 
@@ -29,8 +29,9 @@ enum Page {
 }
 
 pub(crate) fn router(
-    document: OpenApi, options: SwaggerOptions,
+    mut document: OpenApi, options: SwaggerOptions,
 ) -> io::Result<(Router, Option<String>)> {
+    links::describe(&mut document);
     let paths = Paths::new(&options)?;
     let page = build_page(&options, &paths)?;
     let mut router = Router::new();
