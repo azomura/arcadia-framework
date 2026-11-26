@@ -239,6 +239,18 @@ Each preset supplies the status code and its default description.
 )]
 ```
 
+Give a preset a custom description and OpenAPI links by putting it in a tuple.
+An OpenAPI link points to a related operation by its `operation_id`.
+
+```rust,ignore
+#[utoipa::path(responses(
+    (preset::Ok<ItemDto>,
+        description = "Returns the requested item.",
+        links(("itemHistory" = (operation_id = "getItemHistory")))
+    )
+))]
+```
+
 Presets cover the assigned 2xx, 4xx, and 5xx statuses and include `ImATeapot` for
 compatibility. Use PascalCase status names such as `Created`, `TooManyRequests`,
 and `InternalServerError`. A success preset without a type documents a response
