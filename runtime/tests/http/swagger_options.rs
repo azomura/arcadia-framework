@@ -1,3 +1,6 @@
+#[path = "swagger_envelopes.rs"]
+mod envelopes;
+
 use arcadia_framework::{ApplicationFactory, Module, http::swagger::SwaggerOptions};
 use axum::{
     Router,

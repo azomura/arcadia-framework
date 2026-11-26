@@ -219,3 +219,10 @@ and request metadata headers can also appear on HEAD and HTTP 204 responses.
 
 See [the HTTP example](../examples/http-api/README.md) for independent Swagger, middleware,
 and response configuration files.
+
+When using `ResponseFormatting::envelopes()`, Swagger automatically wraps documented
+JSON response schemas. A controller describes its original payload with `body = MyDto`.
+For custom formatters, describe the structure once in `ResponseFormatting::schemas`
+using `ResponseEnvelopeSchema::flattened` or `ResponseEnvelopeSchema::nested`.
+The descriptions apply to OpenAPI JSON, YAML, and definitions embedded in Swagger UI.
+Use `SwaggerOptions::patch_document` to adjust the documentation for route-specific exceptions.
