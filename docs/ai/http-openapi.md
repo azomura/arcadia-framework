@@ -26,6 +26,12 @@
 | Данные из запроса | `axum::Extension<T>` или `RequestExtension<T>` |
 | Контейнер запроса и зависимости | `RequestContainer`, `Injected<T>` |
 
+`#[arcadia_macros::dto]` добавляет `Serialize` для ответа.
+`#[arcadia_macros::dto(request)]` добавляет `Deserialize` для входных
+данных. Ставь этот атрибут перед своими `#[serde(...)]` и дополнительными
+derive. Для DTO, которые появляются в OpenAPI, добавляй
+`#[derive(utoipa::ToSchema)]`.
+
 Компоненты, которые читают контекст, используют `ExecutionContext`.
 Он даёт запрос, `TransportType`, имена контроллера и обработчика,
 `RouteMetadata` и `HttpArgumentsHost`. Пользовательские метаданные

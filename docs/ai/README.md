@@ -31,11 +31,11 @@ arcadia-macros = { path = "../arcadia-framework/macros" }
 Макросы `success!` и `critical!` экспортирует сам runtime.
 
 ```rust
-use arcadia_framework::{ApplicationFactory, Module, axum::Json, serde::Serialize, tokio, utoipa};
-use arcadia_macros::{controller, injectable, module};
+use arcadia_framework::{ApplicationFactory, Module, axum::Json, tokio, utoipa};
+use arcadia_macros::{controller, dto, injectable, module};
 
-#[derive(Serialize, utoipa::ToSchema)]
-#[serde(crate = "arcadia_framework::serde")]
+#[dto]
+#[derive(utoipa::ToSchema)]
 struct Status {
     status: &'static str,
 }
@@ -71,7 +71,8 @@ async fn main() -> std::io::Result<()> {
 }
 ```
 
-- Атрибут `serde(crate = "arcadia_framework::serde")` направляет код derive к реэкспорту.
+- `#[dto]` подключает сериализацию через Serde Arcadia. Для входящих DTO
+  `#[dto(request)]` подключает десериализацию. Обычные serde-атрибуты сохраняются.
   Utoipa derive использует имя `utoipa` в области видимости, поэтому импорт
   `use arcadia_framework::utoipa;` нужен в файлах DTO.
 - Для `#[tokio::main]` и `#[tokio::test]` достаточно `use arcadia_framework::tokio;`
