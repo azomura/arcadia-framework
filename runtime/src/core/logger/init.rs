@@ -1,4 +1,4 @@
-use super::{Logger, subscriber::subscriber};
+use super::{Logger, LoggerBuilder, subscriber::subscriber};
 
 use std::{
     path::Path,
@@ -6,6 +6,8 @@ use std::{
 };
 
 use tracing_subscriber::{EnvFilter, util::SubscriberInitExt};
+
+pub type LoggerError = Box<dyn std::error::Error + Send + Sync>;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum LogEnvironment {
@@ -35,23 +37,23 @@ impl Default for LogOptions {
     }
 }
 
-pub fn init(
-    directory: impl AsRef<Path>,
-) -> Result<Logger, Box<dyn std::error::Error + Send + Sync>> {
+pub fn init(directory: impl AsRef<Path>) -> Result<Logger, LoggerError> {
     init_with_options(directory, LogOptions::default())
 }
 
 pub fn init_with_options(
     directory: impl AsRef<Path>, options: LogOptions,
-) -> Result<Logger, Box<dyn std::error::Error + Send + Sync>> {
-    let logger = Logger::open(directory.as_ref(), options.environment.as_str())?;
-    install_subscriber(&logger, &options)?;
-    Ok(logger)
+) -> Result<Logger, LoggerError> {
+    let mut builder = LoggerBuilder::new().directory(directory.as_ref());
+    builder.options = options;
+    open(builder)
 }
 
-pub fn init_global(
-    directory: impl AsRef<Path>,
-) -> Result<&'static Logger, Box<dyn std::error::Error + Send + Sync>> {
+pub fn init_global(directory: impl AsRef<Path>) -> Result<&'static Logger, LoggerError> {
+    LoggerBuilder::new().directory(directory.as_ref()).install()
+}
+
+pub(super) fn install_global(builder: LoggerBuilder) -> Result<&'static Logger, LoggerError> {
     static LOGGER: OnceLock<Logger> = OnceLock::new();
     static INIT_LOCK: OnceLock<Mutex<()>> = OnceLock::new();
 
@@ -60,29 +62,27 @@ pub fn init_global(
         return Ok(logger);
     }
 
-    let options = LogOptions::default();
-    let logger = Logger::open(directory.as_ref(), options.environment.as_str())?;
-    install_subscriber(&logger, &options)?;
+    let logger = open(builder)?;
     Ok(LOGGER.get_or_init(move || logger))
 }
 
-fn install_subscriber(
-    logger: &Logger, options: &LogOptions,
-) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
-    let level = match options.environment {
+fn open(builder: LoggerBuilder) -> Result<Logger, LoggerError> {
+    let environment = builder.options.environment;
+    let logger = Logger::open(&builder.directory, environment.as_str())?;
+    let level = match environment {
         LogEnvironment::Dev => "debug",
         LogEnvironment::Test | LogEnvironment::Release => "info",
     };
-    subscriber(logger.writer.clone(), EnvFilter::new(level), options.ansi).try_init()?;
+    subscriber(logger.writer.clone(), EnvFilter::new(level), builder).try_init()?;
     if let Some(path) = logger.path().parent() {
         tracing::debug!(root = %path.display(), "Logger paths resolved");
     }
     tracing::debug!(
-        environment = options.environment.as_str(),
+        environment = environment.as_str(),
         file = %logger.path().display(),
         "File logging initialized"
     );
-    Ok(())
+    Ok(logger)
 }
 
 fn environment() -> LogEnvironment {
