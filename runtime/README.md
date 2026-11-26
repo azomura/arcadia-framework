@@ -226,3 +226,33 @@ For custom formatters, describe the structure once in `ResponseFormatting::schem
 using `ResponseEnvelopeSchema::flattened` or `ResponseEnvelopeSchema::nested`.
 The descriptions apply to OpenAPI JSON, YAML, and definitions embedded in Swagger UI.
 Use `SwaggerOptions::patch_document` to adjust the documentation for route-specific exceptions.
+
+## Grouping middleware
+
+A configuration function can return a single `MiddlewareOptions` value.
+
+```rust,ignore
+fn middleware() -> MiddlewareOptions {
+    MiddlewareOptions::new()
+        .request_metadata(request_metadata())
+        .pipeline(http_pipeline())
+        .configure_router(configure_router)
+}
+
+let app = app.swagger_with(document, swagger_options)?
+    .middleware(config::middleware());
+```
+
+You can also apply the same configuration with `.map`, or compose the individual methods.
+
+```rust,ignore
+let app = app.swagger_with(document, swagger_options)
+    .map(|app| app.middleware(config::middleware()))?;
+
+let app = app.request_metadata(request_metadata())
+    .pipeline(http_pipeline())
+    .configure_router(configure_router);
+```
+
+Router layers wrap the HTTP pipeline in registration order. Configure Swagger first if its
+routes should be covered by the pipeline and custom router layers.
