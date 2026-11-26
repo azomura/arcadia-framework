@@ -227,6 +227,30 @@ using `ResponseEnvelopeSchema::flattened` or `ResponseEnvelopeSchema::nested`.
 The descriptions apply to OpenAPI JSON, YAML, and definitions embedded in Swagger UI.
 Use `SwaggerOptions::patch_document` to adjust the documentation for route-specific exceptions.
 
+### Response presets
+
+Inside an Arcadia controller, use `preset::` entries in the Utoipa response list.
+Each preset supplies the status code and its default description.
+
+```rust,ignore
+#[utoipa::path(
+    summary = "Read an item",
+    responses(preset::Ok<ItemDto>, preset::NotFound, preset::ServiceUnavailable)
+)]
+```
+
+Presets cover the assigned 2xx, 4xx, and 5xx statuses and include `ImATeapot` for
+compatibility. Use PascalCase status names such as `Created`, `TooManyRequests`,
+and `InternalServerError`. A success preset without a type documents a response
+without a body. Error presets use the JSON body of `HttpException` with `error`
+and `message` fields. Supply a type such as `preset::Conflict<ConflictDto>` when
+an endpoint returns a different JSON error body.
+
+The document applies the configured response schemas to those payloads. HEAD,
+204, and 205 presets have no body, and the schema for a 206 response stays raw.
+You can mix presets with standard Utoipa entries for custom descriptions,
+headers, or media types. Presets affect only the OpenAPI document.
+
 ## Grouping middleware
 
 A configuration function can return a single `MiddlewareOptions` value.
