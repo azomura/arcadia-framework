@@ -1,1 +1,1 @@
-pub(super) use arcadia_framework::config::{validate_ip as host, validate_port as port};
+pub(super) use arcadia_framework::config::{parse_port as port, validate_ip as host};

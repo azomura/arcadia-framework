@@ -1,28 +1,20 @@
-use std::net::{Ipv4Addr, SocketAddr};
+use std::net::SocketAddr;
 
 use arcadia_framework::config::{
-    BaseConfig, ConfigError, ConfigField, ConfigRegistration, register_as, validate_ip,
-    validate_port,
+    BaseConfig, ConfigError, ConfigField, ConfigRegistration, parse_port, register_as, validate_ip,
 };
 
-use super::super::{
-    interface::HttpConfig,
-    validators::{cors::origins, http_uri},
-};
+use super::super::{interface::HttpConfig, validators::cors::origins};
 
 pub(in crate::core::config) const HTTP_ENV: ConfigRegistration<HttpConfig> =
     register_as("http", load);
 
 fn load(source: &BaseConfig) -> Result<HttpConfig, ConfigError> {
     let host_field = ConfigField::new("HTTP_HOST", "HTTP bind address").with_default("127.0.0.1");
-    let host = source.read(&host_field)?;
-    let ip = validate_ip(&host_field, &host).or_else(|_| {
-        http_uri(&host_field, &host)?;
-        Ok::<_, ConfigError>(Ipv4Addr::LOCALHOST.into())
-    })?;
+    let ip = source.read_with(&host_field, validate_ip)?;
 
     let port_field = ConfigField::new("HTTP_PORT", "HTTP port").with_default("3000");
-    let port = validate_port(&port_field, source.parse(&port_field, "expected a port")?)?;
+    let port = source.read_with(&port_field, parse_port)?;
 
     let cors_field =
         ConfigField::new("HTTP_CORS", "Allowed HTTP origins").with_default("http://localhost:5173");

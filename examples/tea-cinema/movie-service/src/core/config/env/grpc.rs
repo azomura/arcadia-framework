@@ -14,8 +14,8 @@ pub(in crate::core::config) const GRPC_ENV: ConfigRegistration<MovieConfig> =
     register_as("grpc", load);
 
 fn load(source: &BaseConfig) -> Result<MovieConfig, ConfigError> {
-    let host = validators::host(&GRPC_HOST, &source.read(&GRPC_HOST)?)?;
-    let port = validators::port(&GRPC_PORT, source.parse(&GRPC_PORT, "expected a port")?)?;
+    let host = source.read_with(&GRPC_HOST, validators::host)?;
+    let port = source.read_with(&GRPC_PORT, validators::port)?;
 
     Ok(MovieConfig { address: SocketAddr::new(host, port) })
 }

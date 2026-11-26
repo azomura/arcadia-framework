@@ -1,5 +1,5 @@
 use arcadia_framework::config::{
-    BaseConfig, ConfigError, ConfigField, ConfigRegistration, register_as, validate_text,
+    BaseConfig, ConfigError, ConfigField, ConfigRegistration, register_as, validate_non_empty_text,
 };
 
 use super::super::interface::PassportConfig;
@@ -25,6 +25,6 @@ pub fn get_cookie_secret(source: &BaseConfig) -> Result<String, ConfigError> {
 
 fn secret(source: &BaseConfig, field: &ConfigField) -> Result<String, ConfigError> {
     let value = source.read(field)?;
-    validate_text(field, &value)?;
+    validate_non_empty_text(field, &value)?;
     Ok(value)
 }
