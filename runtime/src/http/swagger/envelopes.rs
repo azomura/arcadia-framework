@@ -1,5 +1,5 @@
 use utoipa::openapi::{
-    Content, OpenApi, RefOr, ResponseBuilder, Schema,
+    OpenApi, RefOr, Schema,
     path::Operation,
     schema::{ObjectBuilder, SchemaType},
 };
@@ -51,16 +51,6 @@ fn describe_operation(
         {
             content.schema = Some(envelope.wrap(content.schema.take().unwrap_or_else(any_payload)));
         }
-    }
-
-    if let Some(error) = error {
-        responses.entry("default".into()).or_insert_with(|| {
-            ResponseBuilder::new()
-                .description("Request error")
-                .content("application/json", Content::new(Some(error.wrap(any_payload()))))
-                .build()
-                .into()
-        });
     }
 }
 

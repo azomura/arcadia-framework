@@ -248,6 +248,7 @@ an endpoint returns a different JSON error body.
 
 The document applies the configured response schemas to those payloads. HEAD,
 204, and 205 presets have no body, and the schema for a 206 response stays raw.
+Declare a `default` response explicitly to document an error fallback.
 You can mix presets with standard Utoipa entries for custom descriptions,
 headers, or media types. Presets affect only the OpenAPI document.
 

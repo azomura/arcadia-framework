@@ -56,6 +56,12 @@ async fn response_presets_follow_the_envelope_and_preserve_bodyless_and_partial_
     );
     let error = &get["400"]["content"]["application/json"]["schema"]["properties"]["error"];
     assert_eq!(error["properties"]["message"]["type"], "string");
+    let fallback = &get["default"];
+    assert_eq!(fallback["description"], "A documented fallback");
+    assert_eq!(
+        fallback["content"]["application/json"]["schema"]["properties"]["error"]["$ref"],
+        "#/components/schemas/Item"
+    );
     let actual = get_json(&router, "/items").await;
     assert_eq!(actual["error"]["message"], "Invalid filter");
     assert_eq!(actual["meta"]["status"], 400);

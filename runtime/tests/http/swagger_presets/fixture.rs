@@ -35,6 +35,7 @@ impl PresetController {
         preset::BadGateway,
         preset::Conflict<Item>,
         (status = 304, description = "Unchanged"),
+        (status = "default", description = "A documented fallback", body = Item),
     ))]
     fn items(&self) -> HttpResult<Json<ItemList>> {
         Err(HttpException::bad_request("Invalid filter"))

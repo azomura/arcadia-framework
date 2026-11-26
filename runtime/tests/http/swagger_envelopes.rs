@@ -46,7 +46,8 @@ async fn documents_default_response_formatters_regardless_of_builder_order() {
     assert_eq!(schema("200")["properties"]["data"]["type"], "string");
     assert!(schema("200")["properties"]["meta"]["properties"].get("requestId").is_some());
     assert_eq!(schema("404")["properties"]["error"]["type"], "string");
-    assert!(schema("default")["properties"].get("error").is_some());
+    assert_eq!(responses.as_object().unwrap().len(), 3);
+    assert!(responses.get("default").is_none());
     assert!(responses["204"].get("content").is_none());
     assert!(doc["paths"]["/messages"]["head"]["responses"].get("default").is_none());
 }
