@@ -165,8 +165,10 @@ let options = SwaggerOptions {
 let app = app.swagger_with(document, options)?;
 ```
 
-- `ui`, `raw_json`, and `raw_yaml` independently control the UI and document formats.
-  `json_document_url` and `yaml_document_url` override local document routes.
+- `ui`, `raw_json`, and `raw_yaml` control the UI and default document routes.
+  `json_document_url` overrides the JSON route. `yaml_document_url` publishes YAML at
+  the configured route, including paths ending in `.yml`. Swagger UI picks a configured
+  route before a default one and prefers JSON when both have the same priority.
   `swagger_url` loads a separate document. With both raw formats hidden, the UI embeds
   the document unless a separate URL is configured.
 - `swagger_options` passes JSON-compatible settings to Swagger UI. Provide OAuth options

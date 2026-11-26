@@ -13,6 +13,7 @@ pub struct SwaggerOptions {
     pub global_prefix: String,
     pub ui: bool,
     pub raw_json: bool,
+    /// Publish YAML at the default route. Setting `yaml_document_url` also publishes YAML.
     pub raw_yaml: bool,
     pub json_document_url: Option<String>,
     pub yaml_document_url: Option<String>,
