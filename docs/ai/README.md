@@ -31,7 +31,7 @@ arcadia-macros = { path = "../arcadia-framework/macros" }
 Макросы `success!` и `critical!` экспортирует сам runtime.
 
 ```rust
-use arcadia_framework::{ApplicationFactory, Module, axum::Json, serde::Serialize, utoipa};
+use arcadia_framework::{ApplicationFactory, Module, axum::Json, serde::Serialize, tokio, utoipa};
 use arcadia_macros::{controller, injectable, module};
 
 #[derive(Serialize, utoipa::ToSchema)]
@@ -62,7 +62,7 @@ impl StatusController {
 #[module(controllers(StatusController))]
 struct AppModule {}
 
-#[arcadia_framework::tokio::main(crate = "arcadia_framework::tokio")]
+#[tokio::main]
 async fn main() -> std::io::Result<()> {
     ApplicationFactory::create(AppModule {})
         .swagger(AppModule::openapi())
@@ -74,8 +74,8 @@ async fn main() -> std::io::Result<()> {
 - Атрибут `serde(crate = "arcadia_framework::serde")` направляет код derive к реэкспорту.
   Utoipa derive использует имя `utoipa` в области видимости, поэтому импорт
   `use arcadia_framework::utoipa;` нужен в файлах DTO.
-- Для `#[tokio::main]` и `#[tokio::test]` при использовании реэкспорта задай
-  `crate = "arcadia_framework::tokio"`. Runtime включает Tokio macros и multi-thread runtime.
+- Для `#[tokio::main]` и `#[tokio::test]` достаточно `use arcadia_framework::tokio;`
+  в файле с атрибутом. Runtime включает Tokio macros и multi-thread runtime.
 - `Module` нужен в области видимости для вызова `AppModule::openapi()`.
 - Для реального запуска с обязательным конфигом см. `ApplicationFactory::load_config`
   в [разделе запуска](configuration-logging.md#запуск-с-конфигурацией).
