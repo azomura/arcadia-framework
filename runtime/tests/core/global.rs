@@ -15,4 +15,10 @@ fn init_global_returns_shared_logger() {
 
     assert_eq!(first.path(), second.path());
     assert!(first.path().exists());
+
+    arcadia_framework::critical!("startup stopped");
+    first.flush_and_close();
+    let contents = fs::read_to_string(first.path()).unwrap();
+    assert!(contents.contains("CRITICAL"));
+    assert!(contents.contains("startup stopped"));
 }

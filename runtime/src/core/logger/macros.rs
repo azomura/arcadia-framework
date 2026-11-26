@@ -8,6 +8,6 @@ macro_rules! success {
 #[macro_export]
 macro_rules! critical {
     ($($args:tt)*) => {
-        tracing::error!(log_kind = "CRITICAL", $($args)*)
+        $crate::core::logger::__tracing::error!(log_kind = "CRITICAL", $($args)*)
     };
 }

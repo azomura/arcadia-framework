@@ -36,6 +36,12 @@ impl BaseConfig {
     pub fn from_optional_files(
         values: impl IntoIterator<Item = (OsString, OsString)>, paths: ProjectPaths,
     ) -> Result<Self, ConfigError> {
+        for path in paths.env_files() {
+            tracing::debug!(
+                path = %std::path::absolute(path).unwrap_or_else(|_| path.clone()).display(),
+                "Environment file found"
+            );
+        }
         let values = ConfigValues::new(values).with_files(paths.env_files())?;
         Ok(Self { paths: Arc::new(paths), values: Arc::new(values) })
     }
