@@ -272,6 +272,36 @@ Declare a `default` response explicitly to document an error fallback.
 You can mix presets with standard Utoipa entries for custom descriptions,
 headers, or media types. Presets affect only the OpenAPI document.
 
+## Startup logging
+
+`ApplicationFactory::load_config` installs the shared logger before invoking the
+configuration loader. It logs a configuration failure as `CRITICAL`, drains
+pending file logs, and returns `Ok(None)`. The caller should then exit with a
+failure status. The application factory reuses the logger for the running app.
+
+Use `load_config_with_logger` to configure the logger before startup:
+
+```rust,ignore
+let logger = LoggerBuilder::new()
+    .directory("var/log")
+    .console_writer(std::io::stdout)
+    .console_format(|record| format!("{} {}", record.label, record.message))
+    .file_format(|record| {
+        format!("{} {} [{}] {} {:?}", record.timestamp, record.label,
+            record.target, record.message, record.fields)
+    });
+
+let Some(config) = ApplicationFactory::load_config_with_logger(logger, load_config)? else {
+    return Ok(std::process::ExitCode::FAILURE);
+};
+```
+
+Formatters also receive the tracing level and span names. Use `.layer(...)`
+to attach an additional tracing layer for metrics or forwarding events.
+The logger uses the first installation for the process. File logging and
+console logging use the automatic debug or release level, and file output
+escapes ANSI introducers returned by custom formatters.
+
 ## Strict configuration
 
 Use `BaseConfig::read_text` for required text and `read_with` for values that
