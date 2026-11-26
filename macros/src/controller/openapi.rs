@@ -8,7 +8,15 @@ mod presets;
 pub(super) fn take_path(attributes: &mut Vec<Attribute>) -> Option<Attribute> {
     let index = attributes.iter().position(|attribute| {
         let segments = &attribute.path().segments;
-        segments.len() == 2 && segments[0].ident == "utoipa" && segments[1].ident == "path"
+        match segments.len() {
+            2 => segments[0].ident == "utoipa" && segments[1].ident == "path",
+            3 => {
+                segments[0].ident == "arcadia_framework"
+                    && segments[1].ident == "utoipa"
+                    && segments[2].ident == "path"
+            }
+            _ => false,
+        }
     })?;
 
     Some(attributes.remove(index))
@@ -40,7 +48,7 @@ pub(super) fn complete_path(
     let description = controller_description.map(|description| quote!(description = #description,));
 
     Ok(syn::parse_quote! {
-        #[utoipa::path(#verb, path = #path, #tag #description #arguments)]
+        #[::arcadia_framework::utoipa::path(#verb, path = #path, #tag #description #arguments)]
     })
 }
 
@@ -48,7 +56,7 @@ pub(super) fn document(
     options: &ControllerOptions, ty: &Type, paths: &[Ident],
 ) -> syn::Result<(proc_macro2::TokenStream, proc_macro2::TokenStream)> {
     if paths.is_empty() {
-        return Ok((quote!(), quote!(::utoipa::openapi::OpenApi::default())));
+        return Ok((quote!(), quote!(::arcadia_framework::utoipa::openapi::OpenApi::default())));
     }
 
     let Type::Path(controller) = ty else {
@@ -61,51 +69,15 @@ pub(super) fn document(
         quote!(tags((name = #tag, description = #description)),)
     });
     let declaration = quote! {
-        #[derive(::utoipa::OpenApi)]
+        use ::arcadia_framework::utoipa;
+        #[derive(::arcadia_framework::utoipa::OpenApi)]
         #[openapi(paths(#(#paths),*), #tags)]
         struct #document;
     };
-    let value = quote!(<#document as ::utoipa::OpenApi>::openapi());
+    let value = quote!(<#document as ::arcadia_framework::utoipa::OpenApi>::openapi());
 
     Ok((declaration, value))
 }
 
 #[cfg(test)]
-mod tests {
-    use quote::{ToTokens, format_ident};
-    use syn::{LitStr, parse_quote, parse_str};
-
-    use super::{complete_path, document, take_path, validate_routes};
-    use crate::controller::options::ControllerOptions;
-
-    #[test]
-    fn extracts_and_completes_openapi_path_attributes() {
-        let mut attributes: Vec<syn::Attribute> =
-            vec![parse_quote!(#[utoipa::path(responses((status = 200)))])];
-        let path = take_path(&mut attributes).unwrap();
-        let options = ControllerOptions::default();
-        let completed = complete_path(
-            &path,
-            &format_ident!("get"),
-            &LitStr::new("/users", proc_macro2::Span::call_site()),
-            &options,
-        )
-        .unwrap();
-
-        assert!(attributes.is_empty());
-        assert!(completed.to_token_stream().to_string().contains("users"));
-    }
-
-    #[test]
-    fn validates_route_count_and_builds_empty_document() {
-        let signature: syn::Signature = parse_str("fn route(&self)").unwrap();
-        let attribute: syn::Attribute = parse_quote!(#[utoipa::path(get)]);
-        assert!(validate_routes(Some(&attribute), 2, &signature).is_err());
-        assert!(validate_routes(Some(&attribute), 1, &signature).is_ok());
-
-        let options = ControllerOptions::default();
-        let (declaration, value) = document(&options, &parse_quote!(Controller), &[]).unwrap();
-        assert!(declaration.is_empty());
-        assert!(value.to_string().contains("OpenApi"));
-    }
-}
+mod tests;

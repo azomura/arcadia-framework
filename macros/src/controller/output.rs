@@ -8,30 +8,30 @@ pub(super) fn controller(
 ) -> proc_macro2::TokenStream {
     quote! {
         #implementation
-        #documentation
-        #(#paths)*
         impl ::arcadia_framework::Controller for #ty {
-            fn routes(self) -> ::axum::Router {
+            fn routes(self) -> ::arcadia_framework::axum::Router {
                 Self::build_routes(self, ::arcadia_framework::Container::default(), false)
             }
 
             fn routes_with_container(
                 self, container: ::arcadia_framework::Container,
-            ) -> ::axum::Router {
+            ) -> ::arcadia_framework::axum::Router {
                 Self::build_routes(self, container, true)
             }
 
-            fn openapi() -> ::utoipa::openapi::OpenApi {
+            fn openapi() -> ::arcadia_framework::utoipa::openapi::OpenApi {
+                #(#paths)*
+                #documentation
                 #document
             }
         }
         impl #ty {
             fn build_routes(
                 self, container: ::arcadia_framework::Container, request_scope: bool,
-            ) -> ::axum::Router
+            ) -> ::arcadia_framework::axum::Router
             where Self: Clone + Send + Sync + 'static {
                 let _ = (&self, &container, request_scope);
-                let mut router = ::axum::Router::new();
+                let mut router = ::arcadia_framework::axum::Router::new();
                 #(router = router.merge(#routes);)*
                 router
             }

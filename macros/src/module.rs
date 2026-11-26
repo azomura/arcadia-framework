@@ -84,8 +84,8 @@ fn expand_item(
             fn register(self, context: &mut ::arcadia_framework::ModuleContext) {
                 #(#registrations)*
             }
-            fn openapi() -> ::utoipa::openapi::OpenApi {
-                let mut document = ::utoipa::openapi::OpenApi::default();
+            fn openapi() -> ::arcadia_framework::utoipa::openapi::OpenApi {
+                let mut document = ::arcadia_framework::utoipa::openapi::OpenApi::default();
                 #(document.merge(#documents);)*
                 document
             }
