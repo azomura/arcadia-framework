@@ -9,6 +9,7 @@ impl BaseConfig {
     pub fn from_layered_env_with(
         root: impl Into<std::path::PathBuf>, options: ConfigOptions,
     ) -> Result<Self, ConfigError> {
+        Self::init_logger()?;
         options.warn();
         let paths = if options.skip_env_files {
             ProjectPaths::process_only(root)

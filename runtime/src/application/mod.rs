@@ -17,6 +17,7 @@ mod module_ref;
 pub mod request;
 mod response;
 mod scope;
+mod startup;
 mod swagger;
 
 pub use container::{Container, ProviderToken};

@@ -17,9 +17,14 @@ pub struct BaseConfig {
 
 impl BaseConfig {
     pub fn from_env() -> Result<Self, ConfigError> {
-        crate::core::logger::init_global("logs")
-            .map_err(|error| ConfigError::new("LOGGER", format!("critical: {error}")))?;
+        Self::init_logger()?;
         Self::from_values(std::env::vars_os(), ProjectPaths::discover())
+    }
+
+    fn init_logger() -> Result<(), ConfigError> {
+        crate::core::logger::init_global("logs")
+            .map(|_| ())
+            .map_err(|error| ConfigError::new("LOGGER", format!("critical: {error}")))
     }
 
     pub fn from_optional_files(

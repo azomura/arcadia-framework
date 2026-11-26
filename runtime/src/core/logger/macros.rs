@@ -1,7 +1,7 @@
 #[macro_export]
 macro_rules! success {
     ($($args:tt)*) => {
-        tracing::info!(log_kind = "SUCCESS", $($args)*)
+        $crate::core::logger::__tracing::info!(log_kind = "SUCCESS", $($args)*)
     };
 }
 
