@@ -83,3 +83,36 @@ async fn documents_custom_flattened_schemas_for_yaml_and_embedded_ui() {
         }
     }
 }
+
+#[tokio::test]
+async fn preserves_flattened_response_property_order_in_openapi_json() {
+    logs::init_log();
+    let metadata_order = ["status", "duration", "message", "requestId"];
+    let mut metadata =
+        ObjectBuilder::new().property("status", ObjectBuilder::new().schema_type(Type::Integer));
+    for field in &metadata_order[1..] {
+        metadata = metadata.property(*field, ObjectBuilder::new().schema_type(Type::String));
+    }
+    let formatting = ResponseFormatting {
+        success: Some(Arc::new(
+            |_, data| json!({"status": 200, "duration": "0.40 ms", "message": "OK", "requestId": "test-id", "result": data}),
+        )),
+        schemas: ResponseSchemas {
+            success: Some(ResponseEnvelopeSchema::flattened("result", metadata)),
+            ..ResponseSchemas::default()
+        },
+        ..ResponseFormatting::default()
+    };
+    let router = ApplicationFactory::create(RootModule)
+        .response_formatting(formatting)
+        .swagger(document())
+        .into_router();
+    let (_, body) = get(&router, "/docs/openapi.json").await;
+    let doc: Value = serde_json::from_str(&body).unwrap();
+    let all_of = &doc["paths"]["/messages"]["get"]["responses"]["200"]["content"]["application/json"]
+        ["schema"]["allOf"];
+    let properties: Vec<_> = all_of[0]["properties"].as_object().unwrap().keys().collect();
+    assert_eq!(properties, metadata_order);
+    assert_eq!(all_of[0]["properties"]["status"]["examples"], json!([200]));
+    assert_eq!(all_of[1]["properties"]["result"]["type"], "string");
+}
