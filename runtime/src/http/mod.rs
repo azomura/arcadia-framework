@@ -16,6 +16,8 @@ mod validation;
 
 pub use decorators::{JsonBody, PathParams, QueryParams};
 pub(crate) use exception::ExceptionDiagnostic;
+#[doc(hidden)]
+pub use exception::HttpErrorBody;
 pub use exception::{HttpException, HttpResult};
 pub use execution::{ExecutionContext, HttpArgumentsHost, TransportType};
 pub use filter::{ExceptionFilter, JsonExceptionFilter};

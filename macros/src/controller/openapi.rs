@@ -3,6 +3,8 @@ use syn::{Attribute, Ident, LitStr, Meta, Signature, Type};
 
 use super::options::ControllerOptions;
 
+mod presets;
+
 pub(super) fn take_path(attributes: &mut Vec<Attribute>) -> Option<Attribute> {
     let index = attributes.iter().position(|attribute| {
         let segments = &attribute.path().segments;
@@ -32,7 +34,7 @@ pub(super) fn complete_path(
         return Err(syn::Error::new_spanned(attribute, "expected OpenAPI path arguments"));
     };
 
-    let arguments = &metadata.tokens;
+    let arguments = presets::expand(&metadata.tokens, verb == "head")?;
     let tag = options.tag.as_ref().map(|tag| quote!(tag = #tag,));
     let controller_description = options.description.as_ref();
     let description = controller_description.map(|description| quote!(description = #description,));

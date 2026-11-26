@@ -13,8 +13,9 @@ pub struct HttpException {
     diagnostic: Option<String>,
 }
 
-#[derive(Serialize)]
-struct ErrorBody<'a> {
+#[doc(hidden)]
+#[derive(Serialize, utoipa::ToSchema)]
+pub struct HttpErrorBody<'a> {
     error: &'a str,
     message: &'a str,
 }
@@ -62,7 +63,8 @@ impl HttpException {
     }
 
     pub(crate) fn response(&self) -> Response {
-        (self.status, Json(ErrorBody { error: self.code, message: &self.message })).into_response()
+        (self.status, Json(HttpErrorBody { error: self.code, message: &self.message }))
+            .into_response()
     }
 }
 
