@@ -1,7 +1,7 @@
 use proc_macro::TokenStream;
 
 use quote::quote;
-use syn::{Fields, ItemStruct, parse_macro_input};
+use syn::{Fields, Ident, ItemStruct, Meta, parse_macro_input};
 
 mod options;
 mod providers;
@@ -27,20 +27,31 @@ fn expand_item(
         return Err(syn::Error::new_spanned(item, "#[module] does not support generic structs"));
     }
 
+    let mut global_imports = Vec::new();
     let mut registrations = Vec::new();
     let mut documents = Vec::new();
     for field in &mut fields.named {
-        let imported = field.attrs.iter().any(|attribute| attribute.path().is_ident("import"));
-        field.attrs.retain(|attribute| !attribute.path().is_ident("import"));
+        let import = field.attrs.iter().find(|attribute| attribute.path().is_ident("import"));
         let name = &field.ident;
         let ty = &field.ty;
-        if imported {
-            registrations.push(quote!(context.import(self.#name);));
+        if let Some(import) = import {
+            if matches!(import.meta, Meta::Path(_)) {
+                registrations.push(quote!(context.import(self.#name);));
+            } else {
+                let modifier = import.parse_args::<Ident>()?;
+                if modifier != "global" {
+                    return Err(syn::Error::new_spanned(modifier, "expected import(global)"));
+                }
+                global_imports.push(quote! {
+                    context.import_global(::arcadia_framework::GlobalModule(self.#name));
+                });
+            }
             documents.push(quote!(<#ty as ::arcadia_framework::Module>::openapi()));
         } else {
             registrations.push(quote!(context.controller_instance(self.#name);));
             documents.push(quote!(<#ty as ::arcadia_framework::Controller>::openapi()));
         }
+        field.attrs.retain(|attribute| !attribute.path().is_ident("import"));
     }
 
     let imports = &options.imports;
@@ -82,6 +93,7 @@ fn expand_item(
         #item
         impl ::arcadia_framework::Module for #name {
             fn register(self, context: &mut ::arcadia_framework::ModuleContext) {
+                #(#global_imports)*
                 #(#registrations)*
             }
             fn openapi() -> ::arcadia_framework::utoipa::openapi::OpenApi {

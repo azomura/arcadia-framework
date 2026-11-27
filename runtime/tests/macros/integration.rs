@@ -171,3 +171,50 @@ fn module_macro_expands_all_registration_groups_and_openapi_metadata() {
     assert!(application.container().contains::<AppService>());
     assert!(!AppController::openapi().paths.paths.is_empty());
 }
+
+struct ConfiguredModule(u32);
+
+impl Module for ConfiguredModule {
+    fn register(self, context: &mut ModuleContext) {
+        context.container().insert(self.0);
+        context.export::<u32>();
+    }
+
+    fn openapi() -> OpenApi {
+        OpenApi::default()
+    }
+}
+
+struct ConfigConsumer(Arc<u32>);
+
+struct ConsumerModule;
+
+impl Module for ConsumerModule {
+    fn register(self, context: &mut ModuleContext) {
+        let value = context.container().resolve::<u32>();
+        context.container().insert(ConfigConsumer(value));
+        context.export::<ConfigConsumer>();
+    }
+
+    fn openapi() -> OpenApi {
+        OpenApi::default()
+    }
+}
+
+#[module]
+struct ConfiguredAppModule {
+    #[import]
+    consumer: ConsumerModule,
+    #[import(global)]
+    configured: ConfiguredModule,
+}
+
+#[test]
+fn configured_global_import_exports_the_same_instance_to_feature_modules() {
+    let (container, _) =
+        ConfiguredAppModule { consumer: ConsumerModule, configured: ConfiguredModule(42) }
+            .into_parts();
+    let value = container.resolve::<u32>();
+    assert_eq!(*value, 42);
+    assert!(Arc::ptr_eq(&value, &container.resolve::<ConfigConsumer>().0));
+}
