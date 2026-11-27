@@ -72,7 +72,6 @@ const configured = typeof customize === "function" ? customize(options) || optio
 {}
 if (configured.displayRequestDuration) {{
     configured.plugins = [...(configured.plugins || []), requestTiming];
-    observeDurations();
 }}
 window.ui = SwaggerUIBundle(configured);
 window.ui.initOAuth({oauth_options});
