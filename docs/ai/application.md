@@ -10,6 +10,7 @@
 | `ApplicationFactory::load_config_with_logger(builder, load)` | Та же схема со своим `LoggerBuilder`. |
 | `ApplicationFactory::create(module)` | Строит контейнер и роутер через `Module::into_parts`, затем запускает синхронные хуки инициализации. |
 | `ApplicationFactory::create_async(module).await` | Дополнительно инициализирует доступные в корневом контейнере async-фабрики. Создание частей модуля выполняется раньше. |
+| `ApplicationFactory::try_create_async(module, configure).await` | Регистрирует корневые провайдеры через `configure`, собирает модули и дожидается их асинхронного запуска. Ошибка возвращается вызывающему коду. |
 | `app.swagger(document)` / `swagger_with(document, options)` | Монтирует документацию. Второй вариант возвращает `io::Result<Application>`. |
 | `app.container()` | Доступ к корневому контейнеру. |
 | `app.into_router()` | Возвращает Axum Router с внешним логированием запросов и слоем ответов. TCP peer в тестах надо добавлять в extensions вручную. |
@@ -63,6 +64,12 @@
 `discovery`, `controller`, `controller_instance`, `merge`, `import`,
 `forward_ref`, `import_global`, `finish`, `provide`, `provide_scoped`,
 `export`, `value`, `factory`, `async_factory`, `export_token`, `lifecycle`.
+
+Для модулей с асинхронной инициализацией используй `ModuleContext::on_start`
+и `ApplicationFactory::try_create_async`. Задачи из обычных и глобальных
+импортов выполняются после регистрации провайдеров. Задачи `on_shutdown`
+выполняются в обратном порядке после остановки `listen` или при ошибке
+запуска. Очистка должна допускать вызов после частичной инициализации.
 
 `DynamicModule::new` принимает функцию регистрации. `ForwardRef` и
 `forward_ref` откладывают создание импортируемого значения, но не разрешают
