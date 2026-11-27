@@ -4,6 +4,7 @@ use std::net::SocketAddr;
 use crate::{
     core::logger::{Logger, init_global},
     http::{HttpPipeline, response::ResponseLayer},
+    routing::ShutdownTask,
 };
 
 pub mod container;
@@ -38,6 +39,7 @@ pub struct Application {
     router: Router,
     documentation: Option<String>,
     response_layer: ResponseLayer,
+    shutdown_tasks: Vec<ShutdownTask>,
     _logger: &'static Logger,
 }
 
@@ -53,6 +55,7 @@ impl Application {
             router: router.fallback(not_found),
             documentation: None,
             response_layer: ResponseLayer::default(),
+            shutdown_tasks: Vec::new(),
             _logger: logger,
         }
     }
@@ -76,7 +79,19 @@ impl Application {
         &self.container
     }
 
-    pub async fn listen(self, address: SocketAddr) -> std::io::Result<()> {
+    pub async fn listen(mut self, address: SocketAddr) -> std::io::Result<()> {
+        let container = self.container.clone();
+        let shutdown_tasks = std::mem::take(&mut self.shutdown_tasks);
+        let result = self.serve(address).await;
+        container.shutdown();
+        for task in shutdown_tasks.into_iter().rev() {
+            task().await;
+        }
+        tracing::info!(log_kind = "SUCCESS", "Application shutdown complete");
+        result
+    }
+
+    async fn serve(self, address: SocketAddr) -> std::io::Result<()> {
         let listener = TcpListener::bind(address).await?;
         let address = listener.local_addr()?;
         let url = format!("http://{address}");
@@ -86,7 +101,6 @@ impl Application {
             tracing::info!("API documentation is available at {url}{path}");
         }
 
-        let container = self.container.clone();
         let service = self.into_router().into_make_service_with_connect_info::<SocketAddr>();
         let server = axum::serve(
             listener.tap_io(|stream| {
@@ -97,9 +111,6 @@ impl Application {
             service,
         );
 
-        let result = server.with_graceful_shutdown(shutdown()).await;
-        container.shutdown();
-        tracing::info!(log_kind = "SUCCESS", "Application shutdown complete");
-        result
+        server.with_graceful_shutdown(shutdown()).await
     }
 }

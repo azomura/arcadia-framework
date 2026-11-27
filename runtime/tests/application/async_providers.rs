@@ -7,7 +7,7 @@ use std::sync::{
 };
 
 use arcadia_framework::{
-    ApplicationFactory, Container, Module, ModuleContext, ProviderToken, Scope,
+    ApplicationFactory, Container, DynamicModule, Module, ModuleContext, ProviderToken, Scope,
 };
 
 struct AsyncService(String);
@@ -91,4 +91,62 @@ async fn concurrent_async_resolutions_share_one_initialization() {
     );
     assert_eq!(calls.load(Ordering::Relaxed), 1);
     assert!(Arc::ptr_eq(&first, &second));
+}
+
+#[tokio::test]
+async fn configured_startup_awaits_work_registered_in_imports() {
+    logs::init_log();
+    let module = DynamicModule::new(|context| {
+        context.import(DynamicModule::new(|child| {
+            let status = child.container().resolve::<AtomicUsize>();
+            child.on_start(move || async move {
+                tokio::task::yield_now().await;
+                status.store(1, Ordering::Relaxed);
+                Ok(())
+            });
+        }));
+    });
+    let app = ApplicationFactory::try_create_async(module, |container| {
+        container.insert(AtomicUsize::new(0));
+        container.export::<AtomicUsize>();
+    })
+    .await
+    .unwrap();
+    assert_eq!(app.container().resolve::<AtomicUsize>().load(Ordering::Relaxed), 1);
+}
+
+#[tokio::test]
+async fn failing_startup_aborts_creation_and_runs_cleanup() {
+    logs::init_log();
+    let stopped = Arc::new(AtomicUsize::new(0));
+    let cleanup = stopped.clone();
+    let module = DynamicModule::new(move |context| {
+        context.on_start(|| async { Err(std::io::Error::other("startup failed")) });
+        context.on_start(|| async { panic!("startup continued after an error") });
+        context.on_shutdown(move || async move {
+            cleanup.store(1, Ordering::Relaxed);
+        });
+    });
+    let failure = ApplicationFactory::try_create_async(module, |_| {}).await.err().unwrap();
+    assert_eq!(failure.to_string(), "startup failed");
+    assert_eq!(stopped.load(Ordering::Relaxed), 1);
+}
+
+#[tokio::test]
+async fn listen_failure_runs_async_shutdown_tasks_in_reverse_order() {
+    logs::init_log();
+    let occupied = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let order = Arc::new(std::sync::Mutex::new(Vec::new()));
+    let cleanup = order.clone();
+    let module = DynamicModule::new(move |context| {
+        for number in [1, 2] {
+            let cleanup = cleanup.clone();
+            context.on_shutdown(move || async move {
+                cleanup.lock().unwrap().push(number);
+            });
+        }
+    });
+    let app = ApplicationFactory::try_create_async(module, |_| {}).await.unwrap();
+    assert!(app.listen(occupied.local_addr().unwrap()).await.is_err());
+    assert_eq!(*order.lock().unwrap(), [2, 1]);
 }
