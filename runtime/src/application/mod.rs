@@ -1,4 +1,4 @@
-use axum::Router;
+use axum::{Router, serve::ListenerExt};
 use std::net::SocketAddr;
 
 use crate::{
@@ -88,7 +88,14 @@ impl Application {
 
         let container = self.container.clone();
         let service = self.into_router().into_make_service_with_connect_info::<SocketAddr>();
-        let server = axum::serve(listener, service);
+        let server = axum::serve(
+            listener.tap_io(|stream| {
+                if let Err(error) = stream.set_nodelay(true) {
+                    tracing::debug!(%error, "Could not set TCP_NODELAY for the HTTP connection");
+                }
+            }),
+            service,
+        );
 
         let result = server.with_graceful_shutdown(shutdown()).await;
         container.shutdown();
