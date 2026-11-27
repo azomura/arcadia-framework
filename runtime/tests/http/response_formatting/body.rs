@@ -41,10 +41,29 @@ pub(super) fn register(context: &mut ModuleContext) {
             .route("/large", get(|| async { Json(json!({"data":"12345678901234567890"})) }))
             .route("/text", get(|| async { "hello" }))
             .route(
+                "/problem-json",
+                get(|| async {
+                    (
+                        StatusCode::BAD_REQUEST,
+                        [(header::CONTENT_TYPE, "Application/Problem+JSON; charset=utf-8")],
+                        r#"{"message":"Bad request"}"#,
+                    )
+                }),
+            )
+            .route(
                 "/partial",
                 get(|| async { (StatusCode::PARTIAL_CONTENT, Json(json!({"ok":true}))) }),
             ),
     );
+}
+
+#[tokio::test]
+async fn wraps_mixed_case_json_media_types_with_parameters() {
+    let router = application().response_formatting(ResponseFormatting::envelopes()).into_router();
+    let response = send(&router, request(Method::GET, "/problem-json")).await;
+    assert_eq!(response.status(), StatusCode::BAD_REQUEST);
+    assert_eq!(response.headers()[header::CONTENT_TYPE], "application/json");
+    assert_eq!(super::json(response).await["error"]["message"], "Bad request");
 }
 
 #[tokio::test]

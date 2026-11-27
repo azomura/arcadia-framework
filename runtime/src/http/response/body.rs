@@ -30,12 +30,9 @@ pub(super) async fn format(
         .get(header::CONTENT_TYPE)
         .and_then(|value| value.to_str().ok())
         .and_then(|value| value.split(';').next())
-        .map(|value| value.trim().to_ascii_lowercase());
-    let json = media_type.as_deref().is_some_and(|media| {
-        media == "application/json"
-            || (media.starts_with("application/") && media.ends_with("+json"))
-    });
-    let text = error && media_type.as_deref() == Some("text/plain");
+        .map(str::trim);
+    let json = media_type.is_some_and(is_json);
+    let text = error && media_type.is_some_and(|media| media.eq_ignore_ascii_case("text/plain"));
     if !(json || text || error && length == 0) {
         return response;
     }
@@ -79,5 +76,18 @@ pub(super) async fn format(
     }
     parts.headers.insert(header::CONTENT_TYPE, HeaderValue::from_static("application/json"));
     super::super::prevent_metadata_caching(&mut parts.headers);
-    Response::from_parts(parts, Body::from(formatter(context, data).to_string()))
+    let body = serde_json::to_vec(&formatter(context, data))
+        .expect("serializing a JSON value into memory cannot fail");
+    Response::from_parts(parts, Body::from(body))
+}
+
+fn is_json(media_type: &str) -> bool {
+    const PREFIX: &[u8] = b"application/";
+    const SUFFIX: &[u8] = b"+json";
+
+    let media_type = media_type.as_bytes();
+    media_type.eq_ignore_ascii_case(b"application/json")
+        || (media_type.len() >= PREFIX.len() + SUFFIX.len()
+            && media_type[..PREFIX.len()].eq_ignore_ascii_case(PREFIX)
+            && media_type[media_type.len() - SUFFIX.len()..].eq_ignore_ascii_case(SUFFIX))
 }

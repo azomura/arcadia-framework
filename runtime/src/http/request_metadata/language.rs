@@ -10,9 +10,10 @@ pub(super) fn read(options: &LanguageOptions, headers: &HeaderMap) -> Option<Str
     explicit
         .or_else(|| browser(options, headers))
         .or_else(|| options.fallback.as_deref().and_then(|tag| select(options, tag)))
+        .map(str::to_owned)
 }
 
-fn browser(options: &LanguageOptions, headers: &HeaderMap) -> Option<String> {
+fn browser<'a>(options: &'a LanguageOptions, headers: &'a HeaderMap) -> Option<&'a str> {
     let mut best = None;
     let mut best_quality = 0.0;
     for value in headers.get_all(header::ACCEPT_LANGUAGE).iter().take(8) {
@@ -48,7 +49,7 @@ fn quality(value: &str) -> Option<f32> {
     value.parse::<f32>().ok().filter(|value| (0.0..=1.0).contains(value))
 }
 
-fn select(options: &LanguageOptions, tag: &str) -> Option<String> {
+fn select<'a>(options: &'a LanguageOptions, tag: &'a str) -> Option<&'a str> {
     if tag.is_empty()
         || tag.len() > 63
         || !tag.split('-').all(|part| {
@@ -63,18 +64,14 @@ fn select(options: &LanguageOptions, tag: &str) -> Option<String> {
         return None;
     }
     if options.supported.is_empty() {
-        return Some(tag.to_owned());
+        return Some(tag);
     }
-    let primary = |tag: &str| tag.split('-').next().unwrap_or_default().to_ascii_lowercase();
     options
         .supported
         .iter()
         .find(|value| value.eq_ignore_ascii_case(tag))
-        .or_else(|| {
-            let primary_tag = primary(tag);
-            options.supported.iter().find(|value| value.eq_ignore_ascii_case(&primary_tag))
-        })
-        .cloned()
+        .or_else(|| options.supported.iter().find(|value| value.eq_ignore_ascii_case(first)))
+        .map(String::as_str)
 }
 
 pub(super) fn write_headers(
