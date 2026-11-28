@@ -1,3 +1,4 @@
+use axum::Router;
 use utoipa::openapi::OpenApi;
 
 use super::Application;
@@ -9,12 +10,14 @@ impl Application {
             .expect("default Swagger UI assets must be available")
     }
 
-    pub fn swagger_with(
-        mut self, document: OpenApi, options: SwaggerOptions,
-    ) -> std::io::Result<Self> {
+    pub fn swagger_with(self, document: OpenApi, options: SwaggerOptions) -> std::io::Result<Self> {
         let (router, path) = swagger::router(document, options)?;
+        Ok(self.mount_swagger(router, path))
+    }
+
+    pub(super) fn mount_swagger(mut self, router: Router, path: Option<String>) -> Self {
         self.router = self.router.merge(router);
         self.documentation = path;
-        Ok(self)
+        self
     }
 }

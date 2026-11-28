@@ -127,7 +127,7 @@ async fn failing_startup_aborts_creation_and_runs_cleanup() {
             cleanup.store(1, Ordering::Relaxed);
         });
     });
-    let failure = ApplicationFactory::bootstrap(module).await.err().unwrap();
+    let failure = ApplicationFactory::configure(module).build().await.err().unwrap();
     assert_eq!(failure.to_string(), "startup failed");
     assert_eq!(stopped.load(Ordering::Relaxed), 1);
 }
@@ -139,6 +139,11 @@ async fn listen_failure_runs_async_shutdown_tasks_in_reverse_order() {
     let order = Arc::new(std::sync::Mutex::new(Vec::new()));
     let cleanup = order.clone();
     let module = DynamicModule::new(move |context| {
+        let startup = cleanup.clone();
+        context.on_start(move || async move {
+            startup.lock().unwrap().push(0);
+            Ok(())
+        });
         for number in [1, 2] {
             let cleanup = cleanup.clone();
             context.on_shutdown(move || async move {
@@ -146,7 +151,8 @@ async fn listen_failure_runs_async_shutdown_tasks_in_reverse_order() {
             });
         }
     });
-    let app = ApplicationFactory::bootstrap(module).await.unwrap();
-    assert!(app.listen(occupied.local_addr().unwrap()).await.is_err());
-    assert_eq!(*order.lock().unwrap(), [2, 1]);
+    let builder = ApplicationFactory::configure(module);
+    assert!(order.lock().unwrap().is_empty());
+    assert!(builder.listen(occupied.local_addr().unwrap()).await.is_err());
+    assert_eq!(*order.lock().unwrap(), [0, 2, 1]);
 }

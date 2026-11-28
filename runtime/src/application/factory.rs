@@ -1,11 +1,15 @@
 use std::io;
 
-use super::{Application, Container};
+use super::{Application, ApplicationBuilder, Container};
 use crate::{Module, ModuleContext, core::logger::init_global};
 
 pub struct ApplicationFactory;
 
 impl ApplicationFactory {
+    pub fn configure<M: Module>(module: M) -> ApplicationBuilder<M> {
+        ApplicationBuilder::new(module)
+    }
+
     pub fn create(module: impl Module) -> Application {
         let (container, router) = module.into_parts();
         Application::new(container, router)

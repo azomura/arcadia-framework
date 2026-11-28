@@ -7,6 +7,7 @@ use crate::{
     routing::ShutdownTask,
 };
 
+mod builder;
 pub mod container;
 mod factory;
 mod hooks;
@@ -21,6 +22,7 @@ mod scope;
 mod startup;
 mod swagger;
 
+pub use builder::ApplicationBuilder;
 pub use container::{Container, ProviderToken};
 pub use factory::ApplicationFactory;
 pub use hooks::Lifecycle;
