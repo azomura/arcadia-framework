@@ -10,6 +10,7 @@
 | `ApplicationFactory::load_config_with_logger(builder, load)` | Та же схема со своим `LoggerBuilder`. |
 | `ApplicationFactory::create(module)` | Строит контейнер и роутер через `Module::into_parts`, затем запускает синхронные хуки инициализации. |
 | `ApplicationFactory::create_async(module).await` | Дополнительно инициализирует доступные в корневом контейнере async-фабрики. Создание частей модуля выполняется раньше. |
+| `ApplicationFactory::configure(module)` | Синхронно возвращает builder для middleware, формата ответов и Swagger. |
 | `ApplicationFactory::bootstrap(module).await` | Собирает модули и дожидается их асинхронного запуска. Ошибка возвращается вызывающему коду. |
 | `ApplicationFactory::try_create_async(module, configure).await` | Регистрирует корневые провайдеры через `configure`, собирает модули и дожидается их асинхронного запуска. Ошибка возвращается вызывающему коду. |
 | `app.swagger(document)` / `swagger_with(document, options)` | Монтирует документацию. Второй вариант возвращает `io::Result<Application>`. |
@@ -17,6 +18,10 @@
 | `app.into_router()` | Возвращает Axum Router с внешним логированием запросов и слоем ответов. TCP peer в тестах надо добавлять в extensions вручную. |
 | `app.listen(SocketAddr).await` | Привязывает TCP, включает `ConnectInfo<SocketAddr>`, запускает graceful shutdown. Возвращает `io::Result<()>`. |
 | `app.documentation(enabled)` | Управляет отметкой адреса документации в startup-логе. Маршруты Swagger монтируются через `swagger` или `swagger_with`. |
+
+После настройки builder вызов `.build().await` запускает модули и возвращает
+`Application`. Для запуска HTTP-сервера сразу используйте `.listen(address).await`.
+В обоих случаях приложение ждёт завершения задач запуска модулей.
 
 Хуки `Lifecycle` синхронные. При старте сначала выполняются все
 `on_module_init`, затем все `on_application_bootstrap`. При остановке хуки
