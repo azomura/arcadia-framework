@@ -187,6 +187,7 @@ impl Module for ConfiguredModule {
 
 struct ConfigConsumer(Arc<u32>);
 
+#[derive(Default)]
 struct ConsumerModule;
 
 impl Module for ConsumerModule {
@@ -214,6 +215,30 @@ fn configured_global_import_exports_the_same_instance_to_feature_modules() {
     let (container, _) =
         ConfiguredAppModule { consumer: ConsumerModule, configured: ConfiguredModule(42) }
             .into_parts();
+    let value = container.resolve::<u32>();
+    assert_eq!(*value, 42);
+    assert!(Arc::ptr_eq(&value, &container.resolve::<ConfigConsumer>().0));
+}
+
+#[derive(Default)]
+struct GlobalDefaults;
+
+impl Module for GlobalDefaults {
+    fn register(self, context: &mut ModuleContext) {
+        ConfiguredModule(42).register(context);
+    }
+
+    fn openapi() -> OpenApi {
+        OpenApi::default()
+    }
+}
+
+#[module(imports(ConsumerModule), globals(GlobalDefaults))]
+struct DeclarativeAppModule {}
+
+#[test]
+fn declarative_global_modules_register_before_feature_imports() {
+    let (container, _) = DeclarativeAppModule {}.into_parts();
     let value = container.resolve::<u32>();
     assert_eq!(*value, 42);
     assert!(Arc::ptr_eq(&value, &container.resolve::<ConfigConsumer>().0));

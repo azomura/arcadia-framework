@@ -76,7 +76,7 @@ fn expand_item(
     registrations.extend(exports.iter().map(|ty| quote!(context.export::<#ty>();)));
     registrations.extend(providers::custom(options));
     registrations.extend(options.lifecycle.iter().map(|ty| quote!(context.lifecycle::<#ty>();)));
-    registrations.extend(options.globals.iter().map(|ty| {
+    global_imports.extend(options.globals.iter().map(|ty| {
         quote! {
             context.import_global(::arcadia_framework::GlobalModule(<#ty as Default>::default()));
         }
