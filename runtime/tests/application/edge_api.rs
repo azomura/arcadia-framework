@@ -16,10 +16,6 @@ struct EmptyModule;
 
 impl Module for EmptyModule {
     fn register(self, _: &mut ModuleContext) {}
-
-    fn openapi() -> utoipa::openapi::OpenApi {
-        utoipa::openapi::OpenApi::default()
-    }
 }
 
 #[derive(Default)]
@@ -76,6 +72,7 @@ async fn default_lifecycle_methods_and_guarded_extractor_are_callable() {
 
 #[test]
 fn default_module_and_config_section_contracts_work() {
+    assert!(EmptyModule::openapi().paths.paths.is_empty());
     assert!(EmptyModule::exports().is_empty());
     let _router = EmptyModule.into_router();
     let (_container, _router) = EmptyModule.into_parts();

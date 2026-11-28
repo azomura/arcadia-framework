@@ -6,7 +6,9 @@ use super::ModuleContext;
 
 pub trait Module {
     fn register(self, context: &mut ModuleContext);
-    fn openapi() -> OpenApi;
+    fn openapi() -> OpenApi {
+        OpenApi::default()
+    }
 
     fn exports() -> Vec<TypeId> {
         Vec::new()
