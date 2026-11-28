@@ -10,6 +10,7 @@
 | `ApplicationFactory::load_config_with_logger(builder, load)` | Та же схема со своим `LoggerBuilder`. |
 | `ApplicationFactory::create(module)` | Строит контейнер и роутер через `Module::into_parts`, затем запускает синхронные хуки инициализации. |
 | `ApplicationFactory::create_async(module).await` | Дополнительно инициализирует доступные в корневом контейнере async-фабрики. Создание частей модуля выполняется раньше. |
+| `ApplicationFactory::bootstrap(module).await` | Собирает модули и дожидается их асинхронного запуска. Ошибка возвращается вызывающему коду. |
 | `ApplicationFactory::try_create_async(module, configure).await` | Регистрирует корневые провайдеры через `configure`, собирает модули и дожидается их асинхронного запуска. Ошибка возвращается вызывающему коду. |
 | `app.swagger(document)` / `swagger_with(document, options)` | Монтирует документацию. Второй вариант возвращает `io::Result<Application>`. |
 | `app.container()` | Доступ к корневому контейнеру. |

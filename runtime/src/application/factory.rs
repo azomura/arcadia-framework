@@ -17,6 +17,11 @@ impl ApplicationFactory {
         Application::new(container, router)
     }
 
+    /// Create an application and await lifecycle tasks registered by its modules.
+    pub async fn bootstrap(module: impl Module) -> io::Result<Application> {
+        Self::try_create_async(module, |_| {}).await
+    }
+
     /// Configure root providers, register modules and await their fallible startup tasks.
     pub async fn try_create_async(
         module: impl Module, configure: impl FnOnce(&Container),

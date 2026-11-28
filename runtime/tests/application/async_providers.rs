@@ -127,7 +127,7 @@ async fn failing_startup_aborts_creation_and_runs_cleanup() {
             cleanup.store(1, Ordering::Relaxed);
         });
     });
-    let failure = ApplicationFactory::try_create_async(module, |_| {}).await.err().unwrap();
+    let failure = ApplicationFactory::bootstrap(module).await.err().unwrap();
     assert_eq!(failure.to_string(), "startup failed");
     assert_eq!(stopped.load(Ordering::Relaxed), 1);
 }
@@ -146,7 +146,7 @@ async fn listen_failure_runs_async_shutdown_tasks_in_reverse_order() {
             });
         }
     });
-    let app = ApplicationFactory::try_create_async(module, |_| {}).await.unwrap();
+    let app = ApplicationFactory::bootstrap(module).await.unwrap();
     assert!(app.listen(occupied.local_addr().unwrap()).await.is_err());
     assert_eq!(*order.lock().unwrap(), [2, 1]);
 }
