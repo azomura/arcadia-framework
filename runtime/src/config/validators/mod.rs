@@ -18,4 +18,4 @@ pub use list::validate_non_empty_list;
 pub use port::{parse_port, validate_port};
 pub use range::validate_u32_range;
 pub use text::{validate_non_empty_text, validate_text};
-pub use url::validate_url;
+pub use url::{validate_grpc_url, validate_url};

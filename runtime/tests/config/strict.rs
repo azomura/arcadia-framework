@@ -1,6 +1,6 @@
 use arcadia_framework::config::{
     BaseConfig, ConfigError, ConfigField, ConfigOptions, ProjectPaths, parse_port, validate_bool,
-    validate_ip,
+    validate_grpc_url, validate_ip,
 };
 
 #[test]
@@ -58,4 +58,28 @@ fn configuration_flags_are_independent_and_off_by_default() {
     assert!(relaxed.allow_scalar_text);
     assert!(!relaxed.skip_config_rules);
     assert!(relaxed.skip_env_files);
+}
+
+#[test]
+fn validates_grpc_transport_endpoints() {
+    let field = ConfigField::new("DEMO_GRPC_URL", "");
+    for endpoint in ["http://127.0.0.1:50051", "https://example.com", "http://[::1]:50051/"] {
+        assert_eq!(validate_grpc_url(&field, endpoint).unwrap(), endpoint);
+    }
+
+    for endpoint in [
+        "true",
+        "localhost:50051",
+        "ftp://localhost:50051",
+        "http://",
+        "http://user@localhost",
+        "http://localhost:65536",
+        "http://localhost:abc",
+        "http://localhost:",
+        "http://localhost/demo",
+        "http://localhost/?query",
+        "http://localhost/#fragment",
+    ] {
+        assert_eq!(validate_grpc_url(&field, endpoint).unwrap_err().key(), field.name);
+    }
 }
