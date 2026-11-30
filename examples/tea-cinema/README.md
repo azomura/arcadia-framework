@@ -1,4 +1,4 @@
-# TeaCinema на Arcadia
+# TeaCinema на Arcad
 
 В этом примере два отдельных процесса. `gateway-service` принимает HTTP, а `movie-service`
 обслуживает gRPC. Они используют исходный контракт `contracts/proto/movie.proto`, включая
@@ -6,7 +6,7 @@
 
 ## Запуск
 
-Из корня Arcadia откройте два терминала. У каждого сервиса свой рабочий каталог и свой dotenv:
+Из корня Arcad откройте два терминала. У каждого сервиса свой рабочий каталог и свой dotenv:
 
 ```powershell
 # Терминал 1
@@ -31,7 +31,7 @@ Swagger UI доступен по адресу http://127.0.0.1:3000/docs/, а с
 По умолчанию оба сервиса слушают loopback, gateway на порту 3000 и movie-service на 50051.
 
 Слои загружаются в порядке `.env` → `.env.<NODE_ENV>` → `.env.<NODE_ENV>.local` →
-переменные процесса. Если `NODE_ENV` отсутствует, используется окружение Arcadia.
+переменные процесса. Если `NODE_ENV` отсутствует, используется окружение Arcad.
 Файлы необязательны. В `HTTP_CORS` перечислите через запятую разрешённые origin.
 Фабрика Passport читает `PASSPORT_SECRET_KEY`, конфиг cookie — `COOKIES_SECRET`.
 Маршруты каталога остаются публичными.
@@ -71,11 +71,11 @@ contracts/proto/movie.proto
  `register_as("movie", …)` и `register_as("grpc", …)` читают настройки и вызывают валидаторы.
 `interface` объявляет
 типизированный конфиг, alidators преобразует и проверяет значения.
-Каждый сервис загружает собственную секцию через BaseConfig Arcadia.
+Каждый сервис загружает собственную секцию через BaseConfig Arcad.
 
 ## Карта исходного проекта
 
-| Сервис | Архитектура NestJS / Go | Что сохранять в бэкенде на Arcadia |
+| Сервис | Архитектура NestJS / Go | Что сохранять в бэкенде на Arcad |
 | --- | --- | --- |
 | gateway-service | HTTP, AppModule в core, модули функций, gRPC-клиенты, DTO, guards, фильтры | HTTP-контроллеры с атрибутами маршрутов, общий pipeline, отдельные клиенты и DTO |
 | auth-service | gRPC Auth и Account, модули auth/account/telegram/otp/token/users, Prisma, Redis, messaging | Границы модулей и DI. Конфиг этого сервиса ближе всего к запрошенной структуре |
