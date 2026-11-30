@@ -3,7 +3,7 @@ mod document_urls;
 #[path = "swagger_envelopes.rs"]
 mod envelopes;
 
-use arcadia_framework::{ApplicationFactory, Module, http::swagger::SwaggerOptions};
+use arcad::{ApplicationFactory, Module, http::swagger::SwaggerOptions};
 use axum::{
     Router,
     body::{Body, to_bytes},

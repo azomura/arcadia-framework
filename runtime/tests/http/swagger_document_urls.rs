@@ -1,4 +1,4 @@
-use arcadia_framework::{ApplicationFactory, Module, http::swagger::SwaggerOptions};
+use arcad::{ApplicationFactory, Module, http::swagger::SwaggerOptions};
 use axum::Router;
 
 use super::{RootModule, get, logs};

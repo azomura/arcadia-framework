@@ -1,6 +1,6 @@
 mod fixture;
 
-use arcadia_framework::http::response::ResponseFormatting;
+use arcad::http::response::ResponseFormatting;
 use fixture::{get_json, router};
 use serde_json::json;
 

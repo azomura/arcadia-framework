@@ -6,7 +6,7 @@ mod logs;
 
 use std::fs::{self, File};
 
-use arcadia_framework::{ApplicationFactory, Module, ModuleContext};
+use arcad::{ApplicationFactory, Module, ModuleContext};
 use axum::{body::Body, http::Request};
 use tower::ServiceExt;
 

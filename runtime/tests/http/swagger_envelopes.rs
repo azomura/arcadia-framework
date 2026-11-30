@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use arcadia_framework::{
+use arcad::{
     ApplicationFactory,
     http::{
         response::{ResponseEnvelopeSchema, ResponseFormatting, ResponseSchemas},
