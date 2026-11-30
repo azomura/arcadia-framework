@@ -3,9 +3,7 @@ mod logs;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use arcadia_framework::{
-    ApplicationFactory, Container, Injectable, Module, ModuleContext, ProviderToken,
-};
+use arcad::{ApplicationFactory, Container, Injectable, Module, ModuleContext, ProviderToken};
 
 static PRIVATE_VISIBLE: AtomicBool = AtomicBool::new(false);
 

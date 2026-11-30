@@ -6,9 +6,7 @@ use std::sync::{
     atomic::{AtomicUsize, Ordering},
 };
 
-use arcadia_framework::{
-    ApplicationFactory, Container, Injectable, Lifecycle, Module, ModuleContext,
-};
+use arcad::{ApplicationFactory, Container, Injectable, Lifecycle, Module, ModuleContext};
 
 static MODULE_INIT: AtomicUsize = AtomicUsize::new(0);
 static APPLICATION_BOOTSTRAP: AtomicUsize = AtomicUsize::new(0);
@@ -83,7 +81,7 @@ fn testing_module_closes_lifecycle_hooks_in_order() {
     MODULE_DESTROY.store(0, Ordering::SeqCst);
     APPLICATION_SHUTDOWN.store(0, Ordering::SeqCst);
 
-    arcadia_framework::TestingModule::new(TestModule).compile().close();
+    arcad::TestingModule::new(TestModule).compile().close();
 
     assert_eq!(BEFORE_SHUTDOWN.load(Ordering::SeqCst), 1);
     assert_eq!(MODULE_DESTROY.load(Ordering::SeqCst), 1);

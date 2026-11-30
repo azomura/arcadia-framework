@@ -3,7 +3,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use arcadia_framework::config::{BaseConfig, ConfigField, ProjectPaths, register_as};
+use arcad::config::{BaseConfig, ConfigField, ProjectPaths, register_as};
 
 #[test]
 fn layered_dotenv_merges_local_environment_and_defaults() {

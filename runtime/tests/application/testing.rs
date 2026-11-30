@@ -1,4 +1,4 @@
-use arcadia_framework::{Container, Injectable, Module, ModuleContext, TestingModule};
+use arcad::{Container, Injectable, Module, ModuleContext, TestingModule};
 
 struct Service(String);
 
