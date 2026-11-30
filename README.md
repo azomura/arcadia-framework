@@ -1,144 +1,41 @@
-# Arcadia Framework
+# Arcad
 
-Website: <https://frameworks.ilnazik.dev/arcadia><br>
-Repository: <https://github.com/azomura/arcadia-framework><br>
-License: [MIT](LICENSE)
-Changelog: <https://github.com/azomura/arcadia-framework/blob/main/CHANGELOG.md>
+A modular Rust backend framework inspired by NestJS. Arcad provides modules,
+dependency injection, HTTP controllers, Swagger and optional gRPC.
 
-## English
+Модульный Rust-фреймворк в стиле NestJS. Arcad поддерживает модули,
+внедрение зависимостей, HTTP-контроллеры, Swagger и опциональный gRPC.
 
-Arcadia Framework is a modular Rust backend framework inspired by NestJS.
+## Install / Установка
 
-The workspace contains `arcadia-framework` (runtime, HTTP, WebSockets,
-transports, OpenAPI, testing, and logging) and `arcadia-macros` (procedural
-macros for modules, controllers, routes, and injectable providers).
-
-### Features
-
-- modules, imports, exports, providers, async providers, and dependency injection;
-- controllers, request context, lifecycle hooks, middleware, guards, pipes,
-  interceptors, filters, and custom decorators;
-- WebSockets, microservice transports, GraphQL primitives, and OpenAPI;
-- customizable colored console and file logging;
-- testing modules and integration testing utilities.
-
-### Install from crates.io
+Use the Git repository while the crates are being prepared for publication.
+До публикации пакетов подключайте их из Git.
 
 ```toml
 [dependencies]
-arcadia-framework = "0.2.0"
-arcadia-macros = "0.2.0"
+arcad = { git = "https://github.com/azomura0/arcad.git" }
+arcad-macros = { git = "https://github.com/azomura0/arcad.git" }
 ```
 
-```bash
-cargo add arcadia-framework@0.2.0
-cargo add arcadia-macros@0.2.0
+To start a gRPC server, enable the `grpc` feature on `arcad`.
+Для запуска gRPC включите feature `grpc` у `arcad`.
+
+## Quick start / Быстрый старт
+
+```rust
+use arcad::{ApplicationFactory, tokio};
+use arcad_macros::module;
+
+#[module]
+struct AppModule {}
+
+#[tokio::main]
+async fn main() -> std::io::Result<()> {
+    ApplicationFactory::configure(AppModule {}).listen(([127, 0, 0, 1], 3000).into()).await
+}
 ```
 
-### Install a Git release
-
-```toml
-[dependencies]
-arcadia-framework = { git = "https://github.com/azomura/arcadia-framework.git", tag = "v0.2.0" }
-arcadia-macros = { git = "https://github.com/azomura/arcadia-framework.git", tag = "v0.2.0" }
-```
-
-```bash
-cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --tag v0.2.0
-cargo add arcadia-macros --git https://github.com/azomura/arcadia-framework.git --tag v0.2.0
-```
-
-### Install the development branch
-
-```toml
-[dependencies]
-arcadia-framework = { git = "https://github.com/azomura/arcadia-framework.git", branch = "dev" }
-arcadia-macros = { git = "https://github.com/azomura/arcadia-framework.git", branch = "dev" }
-```
-
-```bash
-cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --branch dev
-cargo add arcadia-macros --git https://github.com/azomura/arcadia-framework.git --branch dev
-```
-
-### Clone and build locally
-
-```bash
-git clone https://github.com/azomura/arcadia-framework.git
-cd arcadia-framework
-cargo test --workspace
-cargo clippy --workspace --all-targets -- -D warnings
-```
-
-For a local application, use path dependencies:
-
-```toml
-[dependencies]
-arcadia-framework = { path = "../arcadia-framework/runtime" }
-arcadia-macros = { path = "../arcadia-framework/macros" }
-```
-
-## Русский
-
-Arcadia Framework — модульный backend-фреймворк на Rust, вдохновлённый NestJS.
-
-В workspace входят `arcadia-framework` (runtime, HTTP, WebSockets, transports,
-OpenAPI, testing и логирование) и `arcadia-macros` (procedural macros для
-модулей, controllers, маршрутов и injectable providers).
-
-### Возможности
-
-- modules, imports, exports, providers, async providers и dependency injection;
-- controllers, request context, lifecycle hooks, middleware, guards, pipes,
-  interceptors, filters и custom decorators;
-- WebSockets, microservice transports, GraphQL primitives и OpenAPI;
-- настраиваемый цветной логгер для консоли и файлов;
-- testing modules и интеграционные тесты.
-
-### Установка из crates.io
-
-```toml
-[dependencies]
-arcadia-framework = "0.2.0"
-arcadia-macros = "0.2.0"
-```
-
-```bash
-cargo add arcadia-framework@0.2.0
-cargo add arcadia-macros@0.2.0
-```
-
-### Установка Git-релиза
-
-```toml
-[dependencies]
-arcadia-framework = { git = "https://github.com/azomura/arcadia-framework.git", tag = "v0.2.0" }
-arcadia-macros = { git = "https://github.com/azomura/arcadia-framework.git", tag = "v0.2.0" }
-```
-
-```bash
-cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --tag v0.2.0
-cargo add arcadia-macros --git https://github.com/azomura/arcadia-framework.git --tag v0.2.0
-```
-
-### Установка development-ветки
-
-```toml
-[dependencies]
-arcadia-framework = { git = "https://github.com/azomura/arcadia-framework.git", branch = "dev" }
-arcadia-macros = { git = "https://github.com/azomura/arcadia-framework.git", branch = "dev" }
-```
-
-```bash
-cargo add arcadia-framework --git https://github.com/azomura/arcadia-framework.git --branch dev
-cargo add arcadia-macros --git https://github.com/azomura/arcadia-framework.git --branch dev
-```
-
-### Лицензия
-
-Проект распространяется по лицензии [MIT](LICENSE). Полный текст лицензии
-находится в файле `LICENSE`.
-
-### Changelog
-
-Полная история изменений: <https://github.com/azomura/arcadia-framework/blob/main/CHANGELOG.md>
+- [Examples / Примеры](./examples)
+- [Framework reference / Справочник](./docs/ai)
+- [Changelog / История изменений](./CHANGELOG.md)
+- [MIT](./LICENSE)
