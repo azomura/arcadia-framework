@@ -3,9 +3,7 @@ mod logs;
 
 use std::fs::{self, File};
 
-use arcadia_framework::{
-    ApplicationFactory, HttpException, Module, ModuleContext, http::HttpPipeline,
-};
+use arcad::{ApplicationFactory, HttpException, Module, ModuleContext, http::HttpPipeline};
 use axum::{
     Router,
     body::{Body, to_bytes},

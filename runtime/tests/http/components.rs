@@ -1,4 +1,4 @@
-use arcadia_framework::http::{
+use arcad::http::{
     ExceptionFilter, ExecutionContext, Guard, HttpException, Interceptor, JsonExceptionFilter,
     Middleware, Pipe, RequestPipe, RouteMetadata, Validate, ValidationPipe,
 };

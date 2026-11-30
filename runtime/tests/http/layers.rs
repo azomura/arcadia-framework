@@ -3,12 +3,12 @@ mod logs;
 
 use std::sync::{Mutex, OnceLock};
 
-use arcadia_framework::ApplicationFactory;
-use arcadia_framework::http::{
+use arcad::ApplicationFactory;
+use arcad::http::{
     ExceptionFilter, Guard, HttpException, Interceptor, Middleware, Reflector, RequestPipe,
     RouteMetadata,
 };
-use arcadia_macros::{controller, injectable, module};
+use arcad_macros::{controller, injectable, module};
 use axum::{
     body::Body,
     http::Request,

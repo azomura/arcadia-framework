@@ -11,7 +11,7 @@ use std::{
     },
 };
 
-use arcadia_framework::{
+use arcad::{
     ApplicationFactory, Container, GrpcModule, Module, ModuleContext,
     tokio::{self, net::TcpListener, sync::oneshot},
     tonic::{service::Routes, transport::Endpoint},
