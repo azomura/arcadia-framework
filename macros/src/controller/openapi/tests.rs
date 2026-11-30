@@ -7,7 +7,7 @@ use crate::controller::options::ControllerOptions;
 #[test]
 fn extracts_and_completes_openapi_path_attributes() {
     let mut attributes: Vec<syn::Attribute> =
-        vec![parse_quote!(#[arcadia_framework::utoipa::path(responses((status = 200)))])];
+        vec![parse_quote!(#[arcad::utoipa::path(responses((status = 200)))])];
     let path = take_path(&mut attributes).unwrap();
     let options = ControllerOptions::default();
     let completed = complete_path(

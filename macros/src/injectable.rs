@@ -55,8 +55,8 @@ fn injectable(implementation: &mut ItemImpl) -> syn::Result<proc_macro2::TokenSt
 
     let ty = &implementation.self_ty;
     Ok(quote! {
-        impl ::arcadia_framework::Injectable for #ty {
-            fn create(container: &::arcadia_framework::Container) -> Self {
+        impl ::arcad::Injectable for #ty {
+            fn create(container: &::arcad::Container) -> Self {
                 Self::new(#(#dependencies),*)
             }
         }

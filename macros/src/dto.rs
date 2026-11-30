@@ -5,7 +5,7 @@ use syn::{DeriveInput, parse_macro_input};
 pub(super) fn expand(args: TokenStream, input: TokenStream) -> TokenStream {
     let item = parse_macro_input!(input as DeriveInput);
     let derive = if args.is_empty() {
-        quote!(::arcadia_framework::serde::Serialize)
+        quote!(::arcad::serde::Serialize)
     } else {
         let direction = parse_macro_input!(args as syn::Ident);
         if direction != "request" {
@@ -13,12 +13,12 @@ pub(super) fn expand(args: TokenStream, input: TokenStream) -> TokenStream {
                 .to_compile_error()
                 .into();
         }
-        quote!(::arcadia_framework::serde::Deserialize)
+        quote!(::arcad::serde::Deserialize)
     };
 
     quote!(
         #[derive(#derive)]
-        #[serde(crate = "::arcadia_framework::serde")]
+        #[serde(crate = "::arcad::serde")]
         #item
     )
     .into()

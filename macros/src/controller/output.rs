@@ -8,18 +8,18 @@ pub(super) fn controller(
 ) -> proc_macro2::TokenStream {
     quote! {
         #implementation
-        impl ::arcadia_framework::Controller for #ty {
-            fn routes(self) -> ::arcadia_framework::axum::Router {
-                Self::build_routes(self, ::arcadia_framework::Container::default(), false)
+        impl ::arcad::Controller for #ty {
+            fn routes(self) -> ::arcad::axum::Router {
+                Self::build_routes(self, ::arcad::Container::default(), false)
             }
 
             fn routes_with_container(
-                self, container: ::arcadia_framework::Container,
-            ) -> ::arcadia_framework::axum::Router {
+                self, container: ::arcad::Container,
+            ) -> ::arcad::axum::Router {
                 Self::build_routes(self, container, true)
             }
 
-            fn openapi() -> ::arcadia_framework::utoipa::openapi::OpenApi {
+            fn openapi() -> ::arcad::utoipa::openapi::OpenApi {
                 #(#paths)*
                 #documentation
                 #document
@@ -27,11 +27,11 @@ pub(super) fn controller(
         }
         impl #ty {
             fn build_routes(
-                self, container: ::arcadia_framework::Container, request_scope: bool,
-            ) -> ::arcadia_framework::axum::Router
+                self, container: ::arcad::Container, request_scope: bool,
+            ) -> ::arcad::axum::Router
             where Self: Clone + Send + Sync + 'static {
                 let _ = (&self, &container, request_scope);
-                let mut router = ::arcadia_framework::axum::Router::new();
+                let mut router = ::arcad::axum::Router::new();
                 #(router = router.merge(#routes);)*
                 router
             }
