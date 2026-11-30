@@ -12,10 +12,10 @@ dependencies = [
 ]
 
 [[package]]
-name = "arcadia-framework"
+name = "arcad"
 version = "0.2.0"
 dependencies = [
- "arcadia-macros",
+ "arcad-macros",
  "axum",
  "dotenvy",
  "serde",
@@ -33,7 +33,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "arcadia-macros"
+name = "arcad-macros"
 version = "0.2.0"
 dependencies = [
  "proc-macro2",

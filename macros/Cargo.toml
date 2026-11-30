@@ -1,11 +1,11 @@
 [package]
-name = "arcadia-macros"
+name = "arcad-macros"
 version = "0.2.0"
 edition = "2024"
-description = "Procedural macros for the Arcadia Rust backend framework"
+description = "Procedural macros for the Arcad Rust backend framework"
 license = "MIT"
-repository = "https://github.com/azomura/arcadia-framework"
-documentation = "https://docs.rs/arcadia-macros"
+repository = "https://github.com/azomura0/arcad"
+documentation = "https://docs.rs/arcad-macros"
 readme = "README.md"
 keywords = ["rust", "procedural-macro", "framework", "backend"]
 categories = ["development-tools::procedural-macro-helpers"]

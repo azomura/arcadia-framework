@@ -11,7 +11,7 @@ pub(super) fn take_path(attributes: &mut Vec<Attribute>) -> Option<Attribute> {
         match segments.len() {
             2 => segments[0].ident == "utoipa" && segments[1].ident == "path",
             3 => {
-                segments[0].ident == "arcadia_framework"
+                segments[0].ident == "arcad"
                     && segments[1].ident == "utoipa"
                     && segments[2].ident == "path"
             }
@@ -48,7 +48,7 @@ pub(super) fn complete_path(
     let description = controller_description.map(|description| quote!(description = #description,));
 
     Ok(syn::parse_quote! {
-        #[::arcadia_framework::utoipa::path(#verb, path = #path, #tag #description #arguments)]
+        #[::arcad::utoipa::path(#verb, path = #path, #tag #description #arguments)]
     })
 }
 
@@ -56,7 +56,7 @@ pub(super) fn document(
     options: &ControllerOptions, ty: &Type, paths: &[Ident],
 ) -> syn::Result<(proc_macro2::TokenStream, proc_macro2::TokenStream)> {
     if paths.is_empty() {
-        return Ok((quote!(), quote!(::arcadia_framework::utoipa::openapi::OpenApi::default())));
+        return Ok((quote!(), quote!(::arcad::utoipa::openapi::OpenApi::default())));
     }
 
     let Type::Path(controller) = ty else {
@@ -69,12 +69,12 @@ pub(super) fn document(
         quote!(tags((name = #tag, description = #description)),)
     });
     let declaration = quote! {
-        use ::arcadia_framework::utoipa;
-        #[derive(::arcadia_framework::utoipa::OpenApi)]
+        use ::arcad::utoipa;
+        #[derive(::arcad::utoipa::OpenApi)]
         #[openapi(paths(#(#paths),*), #tags)]
         struct #document;
     };
-    let value = quote!(<#document as ::arcadia_framework::utoipa::OpenApi>::openapi());
+    let value = quote!(<#document as ::arcad::utoipa::OpenApi>::openapi());
 
     Ok((declaration, value))
 }

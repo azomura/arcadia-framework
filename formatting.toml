@@ -1,4 +1,4 @@
-# Formatting rules for the Arcadia framework.
+# Formatting rules for the Arcad framework.
 # Применить: cargo fmt --all
 # Проверить без изменений: cargo fmt --all -- --check
 

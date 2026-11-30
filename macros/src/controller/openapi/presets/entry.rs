@@ -49,7 +49,7 @@ impl Entry {
 
         let preset = &segments[1];
         let Some((code, description)) = status::lookup(&preset.ident.to_string()) else {
-            return Err(syn::Error::new_spanned(&preset.ident, "unknown Arcadia response preset"));
+            return Err(syn::Error::new_spanned(&preset.ident, "unknown Arcad response preset"));
         };
         let body = match &preset.arguments {
             PathArguments::None => None,
@@ -71,7 +71,7 @@ impl Entry {
         let body = match body {
             Some(body) => quote!(, body = #body),
             None if default_error => {
-                quote!(, body = inline(::arcadia_framework::http::HttpErrorBody))
+                quote!(, body = inline(::arcad::http::HttpErrorBody))
             }
             None => quote!(),
         };
