@@ -3,7 +3,7 @@ use std::{
     sync::Arc,
 };
 
-use arcadia_macros::injectable;
+use arcad_macros::injectable;
 
 use super::repository::{MovieRecord, MovieRepository};
 
