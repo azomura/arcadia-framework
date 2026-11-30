@@ -126,6 +126,7 @@ let Some(config) = ApplicationFactory::load_config(|| load_backend_config(option
   Имя содержит UTC timestamp с наносекундами, окружение и PID.
   Файл создаётся через create-new без перезаписи старых.
 - В dev минимальный уровень DEBUG. В release и test минимальный уровень INFO.
+  Для целей `h2`, `hyper_util`, `tonic` и `tower` действует минимум INFO.
   Встроенная классификация учитывает debug assertions, `cfg(test)` и
   `RUST_TEST_THREADS`. Интеграционный тест, использующий Arcad как
   библиотеку, может попасть в dev. `RUST_LOG` не меняет эти настройки,

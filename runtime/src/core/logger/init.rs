@@ -69,11 +69,7 @@ pub(super) fn install_global(builder: LoggerBuilder) -> Result<&'static Logger, 
 fn open(builder: LoggerBuilder) -> Result<Logger, LoggerError> {
     let environment = builder.options.environment;
     let logger = Logger::open(&builder.directory, environment.as_str())?;
-    let level = match environment {
-        LogEnvironment::Dev => "debug",
-        LogEnvironment::Test | LogEnvironment::Release => "info",
-    };
-    subscriber(logger.writer.clone(), EnvFilter::new(level), builder).try_init()?;
+    subscriber(logger.writer.clone(), filter(environment), builder).try_init()?;
     if let Some(path) = logger.path().parent() {
         tracing::debug!(root = %path.display(), "Logger paths resolved");
     }
@@ -85,6 +81,14 @@ fn open(builder: LoggerBuilder) -> Result<Logger, LoggerError> {
     Ok(logger)
 }
 
+fn filter(environment: LogEnvironment) -> EnvFilter {
+    let level = match environment {
+        LogEnvironment::Dev => "debug",
+        LogEnvironment::Test | LogEnvironment::Release => "info",
+    };
+    EnvFilter::new(format!("{level},h2=info,hyper_util=info,tonic=info,tower=info"))
+}
+
 fn environment() -> LogEnvironment {
     if cfg!(test) || std::env::var_os("RUST_TEST_THREADS").is_some() {
         LogEnvironment::Test
@@ -92,5 +96,23 @@ fn environment() -> LogEnvironment {
         LogEnvironment::Dev
     } else {
         LogEnvironment::Release
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{LogEnvironment, filter};
+    use tracing::Level;
+    use tracing_subscriber::prelude::*;
+
+    #[test]
+    fn debug_logging_keeps_application_events_without_transport_frames() {
+        let subscriber = tracing_subscriber::registry().with(filter(LogEnvironment::Dev));
+        tracing::subscriber::with_default(subscriber, || {
+            assert!(tracing::enabled!(target: "arcad::config", Level::DEBUG));
+            assert!(!tracing::enabled!(target: "h2::codec", Level::DEBUG));
+            assert!(!tracing::enabled!(target: "tonic::transport", Level::DEBUG));
+            assert!(tracing::enabled!(target: "tonic::transport", Level::WARN));
+        });
     }
 }
