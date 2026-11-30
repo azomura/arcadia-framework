@@ -15,8 +15,8 @@ name = "movie-service"
 path = "movie-service/src/main.rs"
 
 [dependencies]
-arcadia-framework = { path = "../../runtime" }
-arcadia-macros = { path = "../../macros" }
+arcad = { path = "../../runtime" }
+arcad-macros = { path = "../../macros" }
 axum = "0.8.9"
 prost = "0.14.6"
 prost-types = "0.14.6"

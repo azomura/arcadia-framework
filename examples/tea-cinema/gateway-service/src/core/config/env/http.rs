@@ -1,6 +1,6 @@
 use std::net::SocketAddr;
 
-use arcadia_framework::config::{
+use arcad::config::{
     BaseConfig, ConfigError, ConfigField, ConfigRegistration, parse_port, register_as, validate_ip,
 };
 

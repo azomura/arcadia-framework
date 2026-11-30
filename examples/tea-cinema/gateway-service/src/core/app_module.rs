@@ -1,4 +1,4 @@
-use arcadia_macros::module;
+use arcad_macros::module;
 use tonic::transport::Endpoint;
 
 use crate::modules::movie::MovieModule;

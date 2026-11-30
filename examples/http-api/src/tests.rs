@@ -1,6 +1,6 @@
 use std::{net::Ipv4Addr, time::Duration};
 
-use arcadia_framework::{
+use arcad::{
     Module,
     http::{request_metadata::RequestMetadata, response::ResponseContext},
 };
@@ -45,7 +45,7 @@ async fn swagger_configuration_describes_the_demo_endpoints() {
     let request = Request::new(()).into_parts().0;
     let document = patch(request, AppModule::openapi()).await;
 
-    assert_eq!(document.info.title, "Arcadia HTTP example");
+    assert_eq!(document.info.title, "Arcad HTTP example");
     for path in ["/", "/messages", "/messages/{id}", "/errors/{status}"] {
         assert!(document.paths.paths.contains_key(path));
     }
