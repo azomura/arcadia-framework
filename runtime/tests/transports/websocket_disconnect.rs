@@ -1,6 +1,6 @@
 use std::{future::Future, pin::Pin, time::Duration};
 
-use arcadia_framework::transports::{WebSocketContext, WebSocketGateway, WebSocketServer};
+use arcad::transports::{WebSocketContext, WebSocketGateway, WebSocketServer};
 use axum::extract::ws::Message;
 use tokio::{
     io::{AsyncReadExt, AsyncWriteExt},
