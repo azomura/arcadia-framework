@@ -50,7 +50,7 @@ pub struct Application {
 impl Application {
     pub(super) fn new(container: Container, router: Router) -> Self {
         let logger = init_global("logs").unwrap_or_else(|error| {
-            panic!("failed to initialize Arcadia logger: {error}");
+            panic!("failed to initialize Arcad logger: {error}");
         });
         container.initialize();
         tracing::info!(log_kind = "SUCCESS", "Application initialized");
@@ -106,7 +106,7 @@ impl Application {
         let address = listener.local_addr()?;
         let url = format!("http://{address}");
 
-        tracing::info!(address = %address, "Arcadia backend is listening at {url}");
+        tracing::info!(address = %address, "Arcad backend is listening at {url}");
         if let Some(path) = &self.documentation {
             tracing::info!("API documentation is available at {url}{path}");
         }

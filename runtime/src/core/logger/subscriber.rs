@@ -12,7 +12,7 @@ use super::{
     init,
 };
 
-/// Customize the logger before Arcadia enables its process-wide subscriber.
+/// Customize the logger before Arcad enables its process-wide subscriber.
 pub struct LoggerBuilder {
     pub(super) directory: PathBuf,
     pub(super) options: LogOptions,
