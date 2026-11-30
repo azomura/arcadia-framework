@@ -12,7 +12,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "arcadia-framework"
+name = "arcad"
 version = "0.2.0"
 dependencies = [
  "axum",
@@ -31,25 +31,25 @@ dependencies = [
 ]
 
 [[package]]
-name = "arcadia-http-example"
-version = "0.1.0"
-dependencies = [
- "arcadia-framework",
- "arcadia-macros",
- "axum",
- "serde",
- "serde_json",
- "tokio",
- "utoipa",
-]
-
-[[package]]
-name = "arcadia-macros"
+name = "arcad-macros"
 version = "0.2.0"
 dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "arcadia-http-example"
+version = "0.1.0"
+dependencies = [
+ "arcad",
+ "arcad-macros",
+ "axum",
+ "serde",
+ "serde_json",
+ "tokio",
+ "utoipa",
 ]
 
 [[package]]

@@ -4,7 +4,7 @@ mod swagger;
 
 use std::net::SocketAddr;
 
-use arcadia_framework::config::{BaseConfig, ConfigError, ConfigField, parse_port};
+use arcad::config::{BaseConfig, ConfigError, ConfigField, parse_port};
 pub use middleware::request_metadata;
 pub use response::{ErrorEnvelope, SuccessEnvelope, response_formatting};
 pub use swagger::swagger;
