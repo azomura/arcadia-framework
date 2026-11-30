@@ -1,7 +1,7 @@
 mod diagnostics;
 
-use arcadia_framework::application::request::{RequestExtension, context};
-use arcadia_framework::{Container, Injected, InjectedToken, ProviderToken, RequestContainer};
+use arcad::application::request::{RequestExtension, context};
+use arcad::{Container, Injected, InjectedToken, ProviderToken, RequestContainer};
 use axum::{
     Extension, Router, body::Body, extract::FromRequestParts, http::Request, middleware,
     routing::get,

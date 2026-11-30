@@ -13,8 +13,8 @@ mod protocol;
 
 use std::{net::SocketAddr, time::Duration};
 
-use arcadia_framework::http::{request_metadata::RequestMetadata, response::format_duration};
-use arcadia_framework::{Application, ApplicationFactory, HttpException, Module, ModuleContext};
+use arcad::http::{request_metadata::RequestMetadata, response::format_duration};
+use arcad::{Application, ApplicationFactory, HttpException, Module, ModuleContext};
 use axum::{
     Extension, Json, Router,
     body::Body,

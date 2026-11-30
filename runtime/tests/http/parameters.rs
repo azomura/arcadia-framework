@@ -1,9 +1,9 @@
 #[path = "../support/logs.rs"]
 mod logs;
 
-use arcadia_framework::ApplicationFactory;
-use arcadia_framework::http::{HttpException, JsonBody, PathParams, Pipe, PipedJson, QueryParams};
-use arcadia_macros::{controller, injectable, module};
+use arcad::ApplicationFactory;
+use arcad::http::{HttpException, JsonBody, PathParams, Pipe, PipedJson, QueryParams};
+use arcad_macros::{controller, injectable, module};
 use axum::{body::Body, http::Request};
 use serde::Deserialize;
 use tower::ServiceExt;
