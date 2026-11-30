@@ -1,6 +1,6 @@
-use arcadia_framework::config::{ConfigError, ConfigSection};
-use arcadia_framework::http::{Guard, Guarded, HttpException};
-use arcadia_framework::{Lifecycle, Module, ModuleContext};
+use arcad::config::{ConfigError, ConfigSection};
+use arcad::http::{Guard, Guarded, HttpException};
+use arcad::{Lifecycle, Module, ModuleContext};
 use axum::{
     body::Body,
     extract::FromRequestParts,
@@ -41,7 +41,7 @@ struct Section;
 impl ConfigSection for Section {
     type Source = ();
 
-    const FIELDS: &'static [arcadia_framework::config::ConfigField] = &[];
+    const FIELDS: &'static [arcad::config::ConfigField] = &[];
 
     fn build(_: &Self::Source) -> Result<Self, ConfigError> {
         Ok(Self)

@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use arcadia_framework::{Container, Injectable, ProviderToken, Scope};
+use arcad::{Container, Injectable, ProviderToken, Scope};
 
 #[derive(Debug, PartialEq)]
 struct Service(u32);

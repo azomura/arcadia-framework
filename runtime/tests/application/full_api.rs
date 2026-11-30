@@ -3,8 +3,8 @@ mod logs;
 
 use std::sync::Arc;
 
-use arcadia_framework::http::HttpPipeline;
-use arcadia_framework::{
+use arcad::http::HttpPipeline;
+use arcad::{
     ApplicationFactory, Container, Injectable, Module, ModuleContext, ProviderToken, Scope,
     TestingModule,
 };

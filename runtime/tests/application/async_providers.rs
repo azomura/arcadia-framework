@@ -6,7 +6,7 @@ use std::sync::{
     atomic::{AtomicUsize, Ordering},
 };
 
-use arcadia_framework::{
+use arcad::{
     ApplicationFactory, Container, DynamicModule, Module, ModuleContext, ProviderToken, Scope,
 };
 
