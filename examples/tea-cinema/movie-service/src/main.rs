@@ -1,7 +1,7 @@
 mod core;
 mod modules;
 
-use arcadia_framework::ApplicationFactory;
+use arcad::ApplicationFactory;
 
 use core::{AppModule, bootstrap, config::MovieConfig};
 use modules::movie::MovieController;

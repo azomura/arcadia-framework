@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use arcadia_macros::injectable;
+use arcad_macros::injectable;
 use tea_cinema::contracts::movie::{
     GetMovieRequest, GetMovieResponse, ListMoviesRequest, ListMoviesResponse, Movie, MovieDetails,
     get_movie_request::Key, movie_service_server::MovieService as MovieRpc,

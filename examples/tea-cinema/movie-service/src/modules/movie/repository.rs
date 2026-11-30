@@ -1,4 +1,4 @@
-use arcadia_macros::injectable;
+use arcad_macros::injectable;
 
 #[derive(Clone, Copy)]
 pub(super) struct MovieRecord {

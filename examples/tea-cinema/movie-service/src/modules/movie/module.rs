@@ -1,4 +1,4 @@
-use arcadia_macros::module;
+use arcad_macros::module;
 
 use super::{controller::MovieController, repository::MovieRepository, service::MovieService};
 
