@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use arcadia_framework::http::{
+use arcad::http::{
     request_metadata::{RequestIdOptions, RequestMetadataOptions},
     response::ResponseFormatting,
 };

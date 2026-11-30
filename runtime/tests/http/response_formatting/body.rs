@@ -1,4 +1,4 @@
-use arcadia_framework::ModuleContext;
+use arcad::ModuleContext;
 use axum::{
     Json, Router,
     body::{Body, to_bytes},
@@ -9,7 +9,7 @@ use axum::{
 use serde_json::json;
 
 use super::{application, request, send};
-use arcadia_framework::http::response::{PreserveResponse, ResponseFormatting};
+use arcad::http::response::{PreserveResponse, ResponseFormatting};
 
 pub(super) fn register(context: &mut ModuleContext) {
     context.merge(

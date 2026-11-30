@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use arcadia_framework::{
+use arcad::{
     Module,
     http::{
         request_metadata::{ClientIpOptions, RequestIdOptions, RequestMetadataOptions},

@@ -1,4 +1,4 @@
-use arcadia_framework::{
+use arcad::{
     Application, MiddlewareOptions, Module,
     http::{
         HttpPipeline, HttpResult, Middleware,
