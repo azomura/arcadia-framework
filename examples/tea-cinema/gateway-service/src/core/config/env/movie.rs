@@ -1,6 +1,4 @@
-use arcadia_framework::config::{
-    BaseConfig, ConfigError, ConfigField, ConfigRegistration, register_as,
-};
+use arcad::config::{BaseConfig, ConfigError, ConfigField, ConfigRegistration, register_as};
 use tonic::transport::Endpoint;
 
 use super::super::validators::http_uri;

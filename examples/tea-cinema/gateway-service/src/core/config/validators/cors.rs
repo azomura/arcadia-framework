@@ -1,4 +1,4 @@
-use arcadia_framework::config::{ConfigError, ConfigField, validate_non_empty_list};
+use arcad::config::{ConfigError, ConfigField, validate_non_empty_list};
 use axum::http::HeaderValue;
 
 use super::http_uri;

@@ -1,4 +1,4 @@
-use arcadia_framework::http::swagger::SwaggerOptions;
+use arcad::http::swagger::SwaggerOptions;
 use utoipa::openapi::OpenApi;
 
 pub fn configure_swagger(mut document: OpenApi) -> (OpenApi, SwaggerOptions) {

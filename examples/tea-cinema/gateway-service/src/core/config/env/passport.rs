@@ -1,4 +1,4 @@
-use arcadia_framework::config::{
+use arcad::config::{
     BaseConfig, ConfigError, ConfigField, ConfigRegistration, register_as, validate_non_empty_text,
 };
 

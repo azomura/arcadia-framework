@@ -3,7 +3,7 @@ mod interface;
 mod swagger;
 mod validators;
 
-use arcadia_framework::config::{BaseConfig, ConfigError};
+use arcad::config::{BaseConfig, ConfigError};
 
 pub use env::{get_cookie_secret, get_passport_config};
 pub use interface::{GatewayConfig, PassportConfig};
