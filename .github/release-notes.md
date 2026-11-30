@@ -1,8 +1,8 @@
-# Arcadia Framework v{{VERSION}}
+# Arcad v{{VERSION}}
 
 ## English
 
-Arcadia Framework is a modular backend framework for Rust inspired by the
+Arcad is a modular backend framework for Rust inspired by the
 architecture and developer experience of NestJS.
 
 ### Included in this release
@@ -19,11 +19,11 @@ architecture and developer experience of NestJS.
   optional text, and URLs;
 - logger initialization before configuration loading and tests for the new APIs.
 
-Full changelog: https://github.com/azomura/arcadia-framework/blob/main/CHANGELOG.md
+Full changelog: https://github.com/azomura0/arcad/blob/main/CHANGELOG.md
 
 ## Русская версия
 
-Arcadia Framework — модульный backend-фреймворк на Rust, вдохновлённый
+Arcad — модульный backend-фреймворк на Rust, вдохновлённый
 архитектурой и подходом NestJS к разработке приложений.
 
 ### Что входит в этот релиз
@@ -40,4 +40,4 @@ Arcadia Framework — модульный backend-фреймворк на Rust, �
   списков, optional text и URL;
 - инициализация логгера до загрузки конфигурации и тесты новых API.
 
-Полный changelog: https://github.com/azomura/arcadia-framework/blob/main/CHANGELOG.md
+Полный changelog: https://github.com/azomura0/arcad/blob/main/CHANGELOG.md

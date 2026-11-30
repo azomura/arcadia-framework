@@ -99,5 +99,5 @@ jobs:
         run: |
           gh release create "v${VERSION}" \
             --verify-tag \
-            --title "Arcadia Framework v${VERSION}" \
+            --title "Arcad v${VERSION}" \
             --notes-file release-notes.md

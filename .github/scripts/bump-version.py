@@ -43,11 +43,11 @@ def main() -> None:
             path.write_text(text.replace(f'version = "{version}"', f'version = "{updated}"', 1))
         for path in README_FILES:
             text = path.read_text()
-            text = re.sub(r'(arcadia-framework = ")[0-9]+\.[0-9]+\.[0-9]+("?)', rf'\g<1>{updated}\g<2>', text)
-            text = re.sub(r'(arcadia-macros = ")[0-9]+\.[0-9]+\.[0-9]+("?)', rf'\g<1>{updated}\g<2>', text)
+            text = re.sub(r'(arcad = ")[0-9]+\.[0-9]+\.[0-9]+("?)', rf'\g<1>{updated}\g<2>', text)
+            text = re.sub(r'(arcad-macros = ")[0-9]+\.[0-9]+\.[0-9]+("?)', rf'\g<1>{updated}\g<2>', text)
             text = re.sub(r'(tag = "v)[0-9]+\.[0-9]+\.[0-9]+("?)', rf'\g<1>{updated}\g<2>', text)
             text = re.sub(
-                r'((?:arcadia-framework|arcadia-macros)@|--tag v)\d+\.\d+\.\d+',
+                r'((?:arcad|arcad-macros)@|--tag v)\d+\.\d+\.\d+',
                 lambda match: f"{match[1]}{updated}",
                 text,
             )
