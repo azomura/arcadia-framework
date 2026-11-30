@@ -1,5 +1,5 @@
-use arcadia_framework::{HttpException, http::PathParams};
-use arcadia_macros::{controller, injectable};
+use arcad::{HttpException, http::PathParams};
+use arcad_macros::{controller, injectable};
 use axum::{Json, http::StatusCode};
 use serde_json::{Value, json};
 

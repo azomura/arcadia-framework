@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use arcadia_framework::http::response::{ResponseContext, ResponseFormatting};
+use arcad::http::response::{ResponseContext, ResponseFormatting};
 use axum::http::HeaderName;
 use serde::Serialize;
 use serde_json::{Value, json};

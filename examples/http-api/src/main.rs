@@ -5,7 +5,7 @@ mod modules;
 #[cfg(test)]
 mod tests;
 
-use arcadia_framework::{ApplicationFactory, Module};
+use arcad::{ApplicationFactory, Module};
 
 use app_module::AppModule;
 
