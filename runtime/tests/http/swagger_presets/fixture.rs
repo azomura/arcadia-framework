@@ -1,8 +1,8 @@
-use arcadia_framework::{
+use arcad::{
     ApplicationFactory, HttpException, Module,
     http::{HttpResult, response::ResponseFormatting},
 };
-use arcadia_macros::{controller, injectable, module};
+use arcad_macros::{controller, injectable, module};
 use axum::{
     Json, Router,
     body::{Body, to_bytes},

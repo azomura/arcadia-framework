@@ -6,7 +6,7 @@ use std::{
     },
 };
 
-use arcadia_framework::{ApplicationFactory, config::ConfigError, core::logger::LoggerBuilder};
+use arcad::{ApplicationFactory, config::ConfigError, core::logger::LoggerBuilder};
 use tracing::{Event, Subscriber};
 use tracing_subscriber::{Layer, layer::Context};
 

@@ -3,11 +3,11 @@ mod logs;
 
 use std::sync::Arc;
 
-use arcadia_framework::{
+use arcad::{
     ApplicationFactory, Controller, DynamicModule, Lazy, Lifecycle, Module, ModuleContext,
     ProviderToken, RequestExtension,
 };
-use arcadia_macros::{controller, injectable, module};
+use arcad_macros::{controller, injectable, module};
 use axum::{body::Body, http::Request};
 use tower::ServiceExt;
 use utoipa::openapi::OpenApi;
@@ -87,9 +87,9 @@ struct AppModule {}
 #[derive(Default)]
 #[module(
     values(VALUE_TOKEN => 7),
-    factories(FACTORY_TOKEN => |_: &arcadia_framework::Container| String::from("factory")),
-    request_factories(REQUEST_TOKEN => |_: &arcadia_framework::Container| 8_u64),
-    transient_factories(TRANSIENT_TOKEN => |_: &arcadia_framework::Container| true),
+    factories(FACTORY_TOKEN => |_: &arcad::Container| String::from("factory")),
+    request_factories(REQUEST_TOKEN => |_: &arcad::Container| 8_u64),
+    transient_factories(TRANSIENT_TOKEN => |_: &arcad::Container| true),
     token_exports(VALUE_TOKEN)
 )]
 struct ProviderModule {}
