@@ -10,6 +10,8 @@ use crate::{
 mod builder;
 pub mod container;
 mod factory;
+#[cfg(feature = "grpc")]
+pub(crate) mod grpc;
 mod hooks;
 mod injectable;
 mod lazy;
@@ -81,10 +83,16 @@ impl Application {
         &self.container
     }
 
-    pub async fn listen(mut self, address: SocketAddr) -> std::io::Result<()> {
+    pub async fn listen(self, address: SocketAddr) -> std::io::Result<()> {
+        self.with_shutdown(async move |app| app.serve(address).await).await
+    }
+
+    async fn with_shutdown(
+        mut self, serve: impl AsyncFnOnce(Self) -> std::io::Result<()>,
+    ) -> std::io::Result<()> {
         let container = self.container.clone();
         let shutdown_tasks = std::mem::take(&mut self.shutdown_tasks);
-        let result = self.serve(address).await;
+        let result = serve(self).await;
         container.shutdown();
         for task in shutdown_tasks.into_iter().rev() {
             task().await;

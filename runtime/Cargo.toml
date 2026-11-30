@@ -10,6 +10,9 @@ readme = "README.md"
 keywords = ["rust", "backend", "framework", "dependency-injection"]
 categories = ["web-programming::http-server", "web-programming"]
 
+[features]
+grpc = ["dep:tonic"]
+
 [dependencies]
 axum = { version = "0.8", features = ["ws"] }
 dotenvy = "0.15.7"
@@ -17,6 +20,7 @@ serde = { version = "1.0.229", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 time = { version = "0.3", features = ["macros", "parsing"] }
 tokio = { version = "1", features = ["macros", "net", "rt-multi-thread", "signal", "sync"] }
+tonic = { version = "0.14.9", optional = true }
 tower = { version = "0.5", features = ["util"] }
 tracing = "0.1"
 tracing-appender = "0.2"

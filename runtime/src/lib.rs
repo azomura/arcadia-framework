@@ -18,4 +18,6 @@ pub use routing::{
     Controller, DynamicModule, ForwardRef, GlobalModule, Module, ModuleContext, forward_ref,
 };
 pub use testing::{CompiledModule, TestingModule};
+#[cfg(feature = "grpc")]
+pub use {application::grpc::GrpcModule, tonic};
 pub use {axum, serde, serde_json, tokio, tower, utoipa};
