@@ -6,4 +6,8 @@ mod macros;
 mod subscriber;
 
 pub use file::Logger;
-pub use init::{LogEnvironment, LogOptions, init, init_global, init_with_options};
+pub use formatter::LogRecord;
+pub use init::{LogEnvironment, LogOptions, LoggerError, init, init_global, init_with_options};
+pub use subscriber::LoggerBuilder;
+#[doc(hidden)]
+pub use tracing as __tracing;

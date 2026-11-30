@@ -1,7 +1,10 @@
+#[path = "../support/logs.rs"]
+mod logs;
+
 use std::sync::Arc;
 
-use arcadia_framework::http::HttpPipeline;
-use arcadia_framework::{
+use arcad::http::HttpPipeline;
+use arcad::{
     ApplicationFactory, Container, Injectable, Module, ModuleContext, ProviderToken, Scope,
     TestingModule,
 };
@@ -64,6 +67,7 @@ async fn testing_module_exposes_all_compiled_module_operations() {
 
 #[tokio::test]
 async fn application_factory_supports_sync_and_async_bootstrap() {
+    logs::init_log();
     let application = ApplicationFactory::create(TestModule);
     assert!(application.container().contains::<Service>());
     let application = ApplicationFactory::create_async(TestModule).await;
@@ -72,6 +76,7 @@ async fn application_factory_supports_sync_and_async_bootstrap() {
 
 #[tokio::test]
 async fn application_listen_attempts_to_bind_requested_address() {
+    logs::init_log();
     let application = ApplicationFactory::create(TestModule);
     tokio::select! {
         result = application.listen("127.0.0.1:0".parse().unwrap()) => {
@@ -83,6 +88,7 @@ async fn application_listen_attempts_to_bind_requested_address() {
 
 #[test]
 fn application_configures_pipeline() {
+    logs::init_log();
     let router = ApplicationFactory::create(TestModule)
         .documentation(false)
         .pipeline(HttpPipeline::default())

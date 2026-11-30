@@ -1,9 +1,9 @@
-# Formatting rules for the Arcadia framework.
-# Применить: python tools/format.py
-# Проверить без изменений: python tools/format.py --check
+# Formatting rules for the Arcad framework.
+# Применить: cargo fmt --all
+# Проверить без изменений: cargo fmt --all -- --check
 
 [scope]
-paths = ["backend/src", "backend/macros/src", "backend/macros/runtime/src", "backend/tests", "launcher/src", "run.rs"]
+paths = ["runtime/src", "runtime/tests", "macros/src"]
 
 [rustfmt]
 max_width = 100
@@ -48,5 +48,5 @@ short_if_else = "prefer_match_for_simple_values_or_actions"
 indentation = "follow_block_nesting"
 large_files = "split_by_responsibility_before_exceeding_100_lines"
 unrelated_actions = "never_join_to_save_lines"
-coverage = "all_current_backend_launcher_macros_tests_and_runner_files"
+coverage = "all_files_in_scope"
 examples = "apply_rule_to_all_similar_code_not_just_the_shown_example"

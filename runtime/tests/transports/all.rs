@@ -1,10 +1,12 @@
+mod websocket_disconnect;
+
 use std::{
     future::Future,
     pin::Pin,
     sync::{Arc, Mutex},
 };
 
-use arcadia_framework::transports::{
+use arcad::transports::{
     GraphqlRequest, GraphqlSchema, MicroserviceRouter, RoomHub, RpcRequest, WebSocketContext,
     WebSocketFilter, WebSocketGateway, WebSocketGuard, WebSocketInterceptor, WebSocketPipe,
     WebSocketServer, graphql_router, websocket_router,
@@ -89,8 +91,8 @@ fn transport_messages_round_trip_through_serde() {
     assert_eq!(decoded.pattern, "ping");
     assert_eq!(decoded.payload["ok"], true);
 
-    let response = arcadia_framework::transports::RpcResponse { payload: json!("pong") };
-    let decoded: arcadia_framework::transports::RpcResponse =
+    let response = arcad::transports::RpcResponse { payload: json!("pong") };
+    let decoded: arcad::transports::RpcResponse =
         serde_json::from_str(&serde_json::to_string(&response).unwrap()).unwrap();
     assert_eq!(decoded.payload, json!("pong"));
 }
@@ -232,24 +234,24 @@ fn websocket_server_components_compose() {
 
 #[test]
 fn websocket_json_message_parses_text_and_rejects_control_frames() {
-    let parsed = arcadia_framework::transports::JsonMessage::<serde_json::Value>::parse(
-        Message::Text(r#"{"value":42}"#.into()),
-    )
+    let parsed = arcad::transports::JsonMessage::<serde_json::Value>::parse(Message::Text(
+        r#"{"value":42}"#.into(),
+    ))
     .unwrap();
     assert_eq!(parsed.0["value"], 42);
     assert!(
-        arcadia_framework::transports::JsonMessage::<serde_json::Value>::parse(Message::Ping(
+        arcad::transports::JsonMessage::<serde_json::Value>::parse(Message::Ping(
             Vec::new().into()
         ),)
         .is_err()
     );
-    let binary = arcadia_framework::transports::JsonMessage::<serde_json::Value>::parse(
-        Message::Binary(br#"{"value":43}"#.to_vec().into()),
-    )
+    let binary = arcad::transports::JsonMessage::<serde_json::Value>::parse(Message::Binary(
+        br#"{"value":43}"#.to_vec().into(),
+    ))
     .unwrap();
     assert_eq!(binary.0["value"], 43);
     assert!(
-        arcadia_framework::transports::JsonMessage::<serde_json::Value>::parse(Message::Text(
+        arcad::transports::JsonMessage::<serde_json::Value>::parse(Message::Text(
             "invalid".into()
         ),)
         .is_err()

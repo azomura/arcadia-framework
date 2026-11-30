@@ -51,9 +51,9 @@ jobs:
       - name: Publish procedural macros
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: cargo publish --locked --no-verify -p arcadia-macros
+        run: cargo publish --locked --no-verify -p arcad-macros
 
       - name: Publish runtime
         env:
           CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
-        run: cargo publish --locked --no-verify -p arcadia-framework
+        run: cargo publish --locked --no-verify -p arcad

@@ -1,3 +1,6 @@
+mod layered;
+mod strict;
+
 #[cfg(unix)]
 use std::os::unix::ffi::OsStringExt;
 use std::{
@@ -6,7 +9,7 @@ use std::{
     time::{SystemTime, UNIX_EPOCH},
 };
 
-use arcadia_framework::config::{
+use arcad::config::{
     BaseConfig, ConfigError, ConfigField, ConfigReader, ConfigSection, ConfigValues, Environment,
     ProjectPaths, validate_bool, validate_choice, validate_email, validate_ip,
     validate_non_empty_list, validate_optional_text, validate_port, validate_text,

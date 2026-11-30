@@ -1,6 +1,6 @@
 use std::{fs, path::PathBuf};
 
-use arcadia_framework::core::logger::init;
+use arcad::core::logger::init;
 
 fn directory(name: &str) -> PathBuf {
     std::env::temp_dir().join(format!("arcadia-{name}-{}", std::process::id()))

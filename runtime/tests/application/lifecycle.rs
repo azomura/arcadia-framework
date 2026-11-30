@@ -1,11 +1,12 @@
+#[path = "../support/logs.rs"]
+mod logs;
+
 use std::sync::{
     Mutex,
     atomic::{AtomicUsize, Ordering},
 };
 
-use arcadia_framework::{
-    ApplicationFactory, Container, Injectable, Lifecycle, Module, ModuleContext,
-};
+use arcad::{ApplicationFactory, Container, Injectable, Lifecycle, Module, ModuleContext};
 
 static MODULE_INIT: AtomicUsize = AtomicUsize::new(0);
 static APPLICATION_BOOTSTRAP: AtomicUsize = AtomicUsize::new(0);
@@ -66,6 +67,7 @@ fn application_bootstraps_registered_lifecycle_hooks() {
     MODULE_DESTROY.store(0, Ordering::SeqCst);
     APPLICATION_SHUTDOWN.store(0, Ordering::SeqCst);
 
+    logs::init_log();
     let _application = ApplicationFactory::create(TestModule);
 
     assert_eq!(MODULE_INIT.load(Ordering::SeqCst), 1);
@@ -79,7 +81,7 @@ fn testing_module_closes_lifecycle_hooks_in_order() {
     MODULE_DESTROY.store(0, Ordering::SeqCst);
     APPLICATION_SHUTDOWN.store(0, Ordering::SeqCst);
 
-    arcadia_framework::TestingModule::new(TestModule).compile().close();
+    arcad::TestingModule::new(TestModule).compile().close();
 
     assert_eq!(BEFORE_SHUTDOWN.load(Ordering::SeqCst), 1);
     assert_eq!(MODULE_DESTROY.load(Ordering::SeqCst), 1);

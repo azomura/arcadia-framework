@@ -1,4 +1,4 @@
-use arcadia_framework::http::{HttpException, Reflector, RouteMetadata};
+use arcad::http::{HttpException, Reflector, RouteMetadata};
 use axum::{
     body::to_bytes,
     http::{Request, StatusCode},

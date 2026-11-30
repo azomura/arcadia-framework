@@ -1,8 +1,9 @@
+#[path = "../support/logs.rs"]
+mod logs;
+
 use std::sync::atomic::{AtomicBool, Ordering};
 
-use arcadia_framework::{
-    ApplicationFactory, Container, Injectable, Module, ModuleContext, ProviderToken,
-};
+use arcad::{ApplicationFactory, Container, Injectable, Module, ModuleContext, ProviderToken};
 
 static PRIVATE_VISIBLE: AtomicBool = AtomicBool::new(false);
 
@@ -61,6 +62,7 @@ impl Module for RootModule {
 
 #[test]
 fn module_ref_resolves_forward_ref_module_provider() {
+    logs::init_log();
     let application = ApplicationFactory::create(RootModule);
 
     assert!(application.container().contains::<Service>());

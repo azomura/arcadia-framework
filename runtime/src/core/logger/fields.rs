@@ -6,7 +6,7 @@ use tracing::field::Visit;
 pub(super) struct EventFields {
     pub(super) kind: String,
     pub(super) message: String,
-    pub(super) details: String,
+    pub(super) details: Vec<(&'static str, String)>,
 }
 
 impl Visit for EventFields {
@@ -19,12 +19,10 @@ impl Visit for EventFields {
     }
 
     fn record_debug(&mut self, field: &tracing::field::Field, value: &dyn fmt::Debug) {
-        use fmt::Write;
-
         if field.name() == "message" {
             self.message = format!("{value:?}");
         } else {
-            let _ = write!(self.details, " {}={value:?}", field.name());
+            self.details.push((field.name(), format!("{value:?}")));
         }
     }
 }

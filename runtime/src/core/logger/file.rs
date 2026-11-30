@@ -1,6 +1,7 @@
 use std::{
     fs::{self, OpenOptions},
-    path::{Path, PathBuf},
+    path::{Path, PathBuf, absolute},
+    sync::Mutex,
 };
 
 use time::{OffsetDateTime, macros::format_description};
@@ -9,14 +10,15 @@ use tracing_appender::non_blocking::{NonBlocking, NonBlockingBuilder, WorkerGuar
 pub struct Logger {
     pub(super) writer: NonBlocking,
     path: PathBuf,
-    _guard: WorkerGuard,
+    guard: Mutex<Option<WorkerGuard>>,
 }
 
 impl Logger {
     pub(super) fn open(
         directory: &Path, environment: &str,
     ) -> Result<Self, Box<dyn std::error::Error + Send + Sync>> {
-        fs::create_dir_all(directory)?;
+        let directory = absolute(directory)?;
+        fs::create_dir_all(&directory)?;
 
         let timestamp = OffsetDateTime::now_utc().format(format_description!(
             "[year]-[month]-[day]_[hour]-[minute]-[second]_[subsecond digits:9]Z"
@@ -25,10 +27,16 @@ impl Logger {
         let file = OpenOptions::new().write(true).create_new(true).open(&path)?;
         let (writer, guard) = NonBlockingBuilder::default().lossy(false).finish(file);
 
-        Ok(Self { writer, path, _guard: guard })
+        Ok(Self { writer, path, guard: Mutex::new(Some(guard)) })
     }
 
     pub fn path(&self) -> &Path {
         &self.path
+    }
+
+    /// Drain pending file logs and close the writer before the process exits.
+    pub fn flush_and_close(&self) {
+        let mut guard = self.guard.lock().unwrap();
+        drop(guard.take());
     }
 }

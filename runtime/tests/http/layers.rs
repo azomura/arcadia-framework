@@ -1,11 +1,14 @@
+#[path = "../support/logs.rs"]
+mod logs;
+
 use std::sync::{Mutex, OnceLock};
 
-use arcadia_framework::ApplicationFactory;
-use arcadia_framework::http::{
+use arcad::ApplicationFactory;
+use arcad::http::{
     ExceptionFilter, Guard, HttpException, Interceptor, Middleware, Reflector, RequestPipe,
     RouteMetadata,
 };
-use arcadia_macros::{controller, injectable, module};
+use arcad_macros::{controller, injectable, module};
 use axum::{
     body::Body,
     http::Request,
@@ -165,6 +168,7 @@ struct AppModule {}
 #[tokio::test]
 async fn controller_and_route_layers_are_applied() {
     events().lock().unwrap().clear();
+    logs::init_log();
     let response = ApplicationFactory::create(AppModule {})
         .into_router()
         .oneshot(Request::builder().uri("/scope/").body(Body::empty()).unwrap())

@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use arcadia_framework::{Container, Injectable, Module, ModuleContext, ProviderToken, Scope};
+use arcad::{Container, Injectable, Module, ModuleContext, ProviderToken, Scope};
 
 struct Singleton;
 

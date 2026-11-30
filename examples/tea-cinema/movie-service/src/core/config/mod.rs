@@ -1,0 +1,13 @@
+mod env;
+mod interface;
+mod validators;
+
+use arcad::config::{BaseConfig, ConfigError};
+
+pub use interface::MovieConfig;
+
+impl MovieConfig {
+    pub fn from_env() -> Result<Self, ConfigError> {
+        env::GRPC_ENV.load(&BaseConfig::from_layered_env(".")?)
+    }
+}

@@ -1,6 +1,6 @@
-use arcadia_framework::config::{ConfigError, ConfigSection};
-use arcadia_framework::http::{Guard, Guarded, HttpException};
-use arcadia_framework::{Lifecycle, Module, ModuleContext};
+use arcad::config::{ConfigError, ConfigSection};
+use arcad::http::{Guard, Guarded, HttpException};
+use arcad::{Lifecycle, Module, ModuleContext};
 use axum::{
     body::Body,
     extract::FromRequestParts,
@@ -16,10 +16,6 @@ struct EmptyModule;
 
 impl Module for EmptyModule {
     fn register(self, _: &mut ModuleContext) {}
-
-    fn openapi() -> utoipa::openapi::OpenApi {
-        utoipa::openapi::OpenApi::default()
-    }
 }
 
 #[derive(Default)]
@@ -45,7 +41,7 @@ struct Section;
 impl ConfigSection for Section {
     type Source = ();
 
-    const FIELDS: &'static [arcadia_framework::config::ConfigField] = &[];
+    const FIELDS: &'static [arcad::config::ConfigField] = &[];
 
     fn build(_: &Self::Source) -> Result<Self, ConfigError> {
         Ok(Self)
@@ -76,6 +72,7 @@ async fn default_lifecycle_methods_and_guarded_extractor_are_callable() {
 
 #[test]
 fn default_module_and_config_section_contracts_work() {
+    assert!(EmptyModule::openapi().paths.paths.is_empty());
     assert!(EmptyModule::exports().is_empty());
     let _router = EmptyModule.into_router();
     let (_container, _router) = EmptyModule.into_parts();

@@ -5,18 +5,26 @@ mod filter;
 mod guard;
 mod interceptor;
 mod metadata;
+mod metadata_headers;
 mod middleware;
 mod pipe;
 mod pipeline;
+pub mod request_metadata;
+pub mod response;
+pub mod swagger;
 mod validation;
 
 pub use decorators::{JsonBody, PathParams, QueryParams};
+pub(crate) use exception::ExceptionDiagnostic;
+#[doc(hidden)]
+pub use exception::HttpErrorBody;
 pub use exception::{HttpException, HttpResult};
 pub use execution::{ExecutionContext, HttpArgumentsHost, TransportType};
 pub use filter::{ExceptionFilter, JsonExceptionFilter};
 pub use guard::{Guard, Guarded};
 pub use interceptor::Interceptor;
 pub use metadata::{Reflector, RouteMetadata};
+use metadata_headers::{prevent_metadata_caching, write_metadata_header};
 pub use middleware::Middleware;
 pub use pipe::{Pipe, PipedJson, RequestPipe};
 pub use pipeline::HttpPipeline;

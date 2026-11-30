@@ -1,0 +1,109 @@
+# Arcad. Контекст для ИИ
+
+Этот справочник описывает код из текущего checkout. Он предназначен для агента,
+который пишет приложение на Arcad или меняет сам фреймворк. Имена и команды
+приведены для Rust 2024. Перед изменением кода сверяй детали с источниками и
+корневыми [правилами проекта](../../AGENTS.md).
+
+## Карта
+
+| Задача | Справочник | Точки входа в код |
+| --- | --- | --- |
+| Собрать приложение, подключить модули и DI, понять макросы | [Приложение, модули и DI](application.md) | [runtime/src/application](../../runtime/src/application), [runtime/src/routing](../../runtime/src/routing), [macros/src](../../macros/src) |
+| Добавить маршрут, middleware, метаданные, формат ответа или Swagger | [HTTP и OpenAPI](http-openapi.md) | [runtime/src/http](../../runtime/src/http), [macros/src/controller](../../macros/src/controller) |
+| Загрузить конфиг, настроить запуск или логгер | [Конфигурация и логирование](configuration-logging.md) | [runtime/src/config](../../runtime/src/config), [runtime/src/core/logger](../../runtime/src/core/logger) |
+| Использовать WebSocket, RPC, GraphQL, gRPC или проверить изменения | [Транспорты, тесты и примеры](transports-testing.md) | [runtime/src/transports.rs](../../runtime/src/transports.rs), [runtime/tests](../../runtime/tests), [examples](../../examples) |
+
+## Быстрый старт с двумя зависимостями
+
+Пример локального `Cargo.toml`. Путь считается от каталога приложения.
+
+```toml
+[dependencies]
+arcad = { path = "../arcad/runtime" }
+arcad-macros = { path = "../arcad/macros" }
+```
+
+Через `arcad` доступны `axum`, `serde`, `serde_json`, `tokio`,
+`tower` и `utoipa`. Эти библиотеки остаются транзитивными зависимостями.
+У приложения может быть своя зависимость для API, которого runtime не
+реэкспортирует. Для своих обычных событий `tracing` объявляется напрямую.
+Макросы `success!` и `critical!` экспортирует сам runtime.
+
+```rust
+use arcad::{ApplicationFactory, Module, axum::Json, tokio, utoipa};
+use arcad_macros::{controller, dto, injectable, module};
+
+#[dto]
+#[derive(utoipa::ToSchema)]
+struct Status {
+    status: &'static str,
+}
+
+#[derive(Clone)]
+struct StatusController;
+
+#[injectable]
+#[controller(path = "/", tag = "Status")]
+impl StatusController {
+    fn new() -> Self { Self }
+
+    #[get("/")]
+    #[arcad::utoipa::path(
+        operation_id = "getStatus",
+        description = "Returns the service status.",
+        responses(preset::Ok<Status>)
+    )]
+    async fn status(&self) -> Json<Status> {
+        Json(Status { status: "ok" })
+    }
+}
+
+#[module(controllers(StatusController))]
+struct AppModule {}
+
+#[tokio::main]
+async fn main() -> std::io::Result<()> {
+    ApplicationFactory::create(AppModule {})
+        .swagger(AppModule::openapi())
+        .listen(([127, 0, 0, 1], 3000).into())
+        .await
+}
+```
+
+- `#[dto]` подключает сериализацию через Serde Arcad. Для входящих DTO
+  `#[dto(request)]` подключает десериализацию. Обычные serde-атрибуты сохраняются.
+  Utoipa derive использует имя `utoipa` в области видимости, поэтому импорт
+  `use arcad::utoipa;` нужен в файлах DTO.
+- Для `#[tokio::main]` и `#[tokio::test]` достаточно `use arcad::tokio;`
+  в файле с атрибутом. Runtime включает Tokio macros и multi-thread runtime.
+- `Module` нужен в области видимости для вызова `AppModule::openapi()`.
+- Для реального запуска с обязательным конфигом см. `ApplicationFactory::load_config`
+  в [разделе запуска](configuration-logging.md#запуск-с-конфигурацией).
+
+## Границы ответственности
+
+- Workspace содержит runtime и procedural macros. Примеры — отдельные Cargo workspace.
+- Модуль регистрирует провайдеры, импорты и контроллеры. Контроллер отвечает
+  за HTTP и сериализацию, сервис — за предметную логику. Зависимости сервиса
+  передаются через закрытые поля и конструктор.
+- Декларативные ограничения макросов проверяются при компиляции. Наличие
+  зарегистрированного провайдера и значения конфигурации проверяются при
+  разрешении или запуске. Выведенный Rust тип такой же строгий, как явная аннотация.
+- Встроенные транспортные адаптеры имеют конкретный объём. Для gRPC смотри
+  интеграцию с Tonic в Tea Cinema. Для GraphQL используется переданная реализация схемы.
+- Swagger и обёртки ответа включаются явными вызовами. Метаданные, HTTP pipeline
+  и оформление ответа — самостоятельные механизмы.
+- ChannelPass — внешний потребитель в соседнем проекте. Его имена переменных,
+  глобальный конфиг и маршруты не являются API самого фреймворка.
+
+## Как проверять утверждения
+
+1. Начни с публичных экспортов в [runtime/src/lib.rs](../../runtime/src/lib.rs).
+2. Сверь синтаксис макросов в [macros/src/lib.rs](../../macros/src/lib.rs) и месте
+   разбора атрибута. Проверяй сгенерированный OpenAPI на итоговом роутере.
+3. Найди интеграционную проверку в [runtime/tests](../../runtime/tests).
+   Применяй изменение через обычную точку входа и покрывай регрессию тестом.
+4. Запусти `cargo fmt --all -- --check`, `cargo test --workspace` и
+   `cargo clippy --workspace --all-targets -- -D warnings`. Если затронут отдельный
+   пример, проверь его через `--manifest-path`.

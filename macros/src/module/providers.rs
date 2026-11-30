@@ -27,5 +27,5 @@ pub(super) fn custom(options: &ModuleOptions) -> Vec<proc_macro2::TokenStream> {
 fn factory(binding: &Binding, scope: proc_macro2::TokenStream) -> proc_macro2::TokenStream {
     let token = &binding.token;
     let value = &binding.value;
-    quote!(context.factory(#token, ::arcadia_framework::Scope::#scope, #value);)
+    quote!(context.factory(#token, ::arcad::Scope::#scope, #value);)
 }

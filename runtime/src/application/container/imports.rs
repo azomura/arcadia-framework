@@ -1,8 +1,28 @@
 use std::any::TypeId;
 
 use super::Container;
+use crate::discovery::ProviderDescriptor;
 
 impl Container {
+    pub(crate) fn provider_descriptors(&self) -> Vec<ProviderDescriptor> {
+        let entries = self.registry.entries.read().unwrap();
+        let tokens = self.registry.tokens.read().unwrap();
+        let mut providers = entries
+            .values()
+            .map(|binding| ProviderDescriptor {
+                name: binding.value.name,
+                scope: binding.value.scope,
+                token: None,
+            })
+            .collect::<Vec<_>>();
+        providers.extend(tokens.values().map(|binding| ProviderDescriptor {
+            name: binding.value.name,
+            scope: binding.value.scope,
+            token: Some(binding.value.name),
+        }));
+        providers
+    }
+
     pub fn export<T: Send + Sync + 'static>(&self) {
         assert!(
             self.contains::<T>() || self.contains_async::<T>(),
@@ -37,7 +57,7 @@ impl Container {
         for key in exports.iter() {
             match key {
                 super::ProviderKey::Type(id) if entries.contains_key(id) => {
-                    target.insert(*id, entries[id].clone());
+                    target.insert(*id, entries[id].inherited(&self.registry));
                 }
                 super::ProviderKey::Type(id) if async_factories.contains_key(id) => {
                     child
@@ -45,10 +65,10 @@ impl Container {
                         .async_factories
                         .write()
                         .unwrap()
-                        .insert(*id, async_factories[id].clone());
+                        .insert(*id, async_factories[id].inherited(&self.registry));
                 }
                 super::ProviderKey::Token(name) if tokens.contains_key(name) => {
-                    target_tokens.insert(name, tokens[name].clone());
+                    target_tokens.insert(name, tokens[name].inherited(&self.registry));
                 }
                 _ => {}
             }
@@ -74,17 +94,17 @@ impl Container {
         for key in exports.iter() {
             match key {
                 super::ProviderKey::Type(id) if entries.contains_key(id) => {
-                    target.insert(*id, entries[id].clone());
+                    target.insert(*id, entries[id].imported(&child.registry));
                 }
                 super::ProviderKey::Type(id) if async_factories.contains_key(id) => {
                     self.registry
                         .async_factories
                         .write()
                         .unwrap()
-                        .insert(*id, async_factories[id].clone());
+                        .insert(*id, async_factories[id].imported(&child.registry));
                 }
                 super::ProviderKey::Token(name) if tokens.contains_key(name) => {
-                    target_tokens.insert(name, tokens[name].clone());
+                    target_tokens.insert(name, tokens[name].imported(&child.registry));
                 }
                 _ => {}
             }

@@ -1,4 +1,4 @@
-use arcadia_framework::http::{ExecutionContext, RouteMetadata, TransportType};
+use arcad::http::{ExecutionContext, RouteMetadata, TransportType};
 use axum::{body::Body, http::Request};
 
 #[test]

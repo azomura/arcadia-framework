@@ -1,4 +1,5 @@
 mod controller;
+mod dto;
 mod injectable;
 mod module;
 mod routes;
@@ -24,6 +25,12 @@ pub fn controller(args: TokenStream, input: TokenStream) -> TokenStream {
 #[proc_macro_attribute]
 pub fn module(args: TokenStream, input: TokenStream) -> TokenStream {
     module::expand(args, input)
+}
+
+/// Derive Serde through Arcad. Response DTOs serialize, and `dto(request)` deserializes.
+#[proc_macro_attribute]
+pub fn dto(args: TokenStream, input: TokenStream) -> TokenStream {
+    dto::expand(args, input)
 }
 
 /// Create an injectable type from its `new` constructor and `Arc<T>` dependencies.

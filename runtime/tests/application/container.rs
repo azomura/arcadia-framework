@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use arcadia_framework::{Container, Injectable, ProviderToken, Scope};
+use arcad::{Container, Injectable, ProviderToken, Scope};
 
 #[derive(Debug, PartialEq)]
 struct Service(u32);
@@ -23,10 +23,12 @@ async fn container_supports_type_factories_and_async_resolution() {
 
     container.register_async_factory::<String, _, _>(|_: Container| async { "async".to_owned() });
     assert!(container.contains_async::<String>());
+    assert!(container.try_resolve::<String>().is_none());
     let first = container.resolve_async::<String>().await;
     let second = container.resolve_async::<String>().await;
     assert_eq!(first.as_str(), "async");
     assert!(Arc::ptr_eq(&first, &second));
+    assert!(Arc::ptr_eq(&first, &container.try_resolve::<String>().unwrap()));
 }
 
 #[test]

@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use arcadia_framework::{
+use arcad::{
     Container, Controller, DynamicModule, GlobalModule, Injectable, Lifecycle, Module,
     ModuleContext, ProviderToken, Scope, forward_ref,
 };
@@ -126,12 +126,7 @@ fn dynamic_and_forward_modules_register_their_callbacks() {
         FeatureModule
     }
     let module = forward_ref(create_feature as fn() -> FeatureModule);
-    assert!(
-        <arcadia_framework::ForwardRef<fn() -> FeatureModule> as Module>::openapi()
-            .paths
-            .paths
-            .is_empty()
-    );
+    assert!(<arcad::ForwardRef<fn() -> FeatureModule> as Module>::openapi().paths.paths.is_empty());
     let (container, _) = module.into_parts();
     assert!(container.contains::<Service>());
 }

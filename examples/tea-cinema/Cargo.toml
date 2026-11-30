@@ -1,0 +1,32 @@
+[workspace]
+
+[package]
+name = "tea-cinema"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "gateway-service"
+path = "gateway-service/src/main.rs"
+
+[[bin]]
+name = "movie-service"
+path = "movie-service/src/main.rs"
+
+[dependencies]
+arcad = { path = "../../runtime" }
+arcad-macros = { path = "../../macros" }
+axum = "0.8.9"
+prost = "0.14.6"
+prost-types = "0.14.6"
+serde = { version = "1.0.229", features = ["derive"] }
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "signal"] }
+tonic = "0.14.9"
+tonic-prost = "0.14.9"
+tower-http = { version = "0.7.1", features = ["cors"] }
+utoipa = "6.0.0"
+
+[build-dependencies]
+protoc-bin-vendored = "3.3.0"
+tonic-prost-build = "0.14.9"

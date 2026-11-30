@@ -1,6 +1,6 @@
 use std::sync::{Arc, Mutex};
 
-use arcadia_framework::http::{
+use arcad::http::{
     ExceptionFilter, Guard, HttpException, HttpPipeline, Interceptor, Middleware, RequestPipe,
 };
 use axum::{
@@ -16,44 +16,38 @@ use tower::ServiceExt;
 struct Trace(Arc<Mutex<Vec<&'static str>>>);
 
 impl Middleware for Trace {
-    fn before(&self, _: &mut Request<Body>) -> Result<(), arcadia_framework::HttpException> {
+    fn before(&self, _: &mut Request<Body>) -> Result<(), arcad::HttpException> {
         self.0.lock().unwrap().push("middleware");
         Ok(())
     }
 
-    fn after(
-        &self, _: &mut axum::response::Response,
-    ) -> Result<(), arcadia_framework::HttpException> {
+    fn after(&self, _: &mut axum::response::Response) -> Result<(), arcad::HttpException> {
         self.0.lock().unwrap().push("middleware_after");
         Ok(())
     }
 }
 
 impl Guard for Trace {
-    fn can_activate(&self, _: &Request<Body>) -> Result<(), arcadia_framework::HttpException> {
+    fn can_activate(&self, _: &Request<Body>) -> Result<(), arcad::HttpException> {
         self.0.lock().unwrap().push("guard");
         Ok(())
     }
 }
 
 impl Interceptor for Trace {
-    fn before(&self, _: &Request<Body>) -> Result<(), arcadia_framework::HttpException> {
+    fn before(&self, _: &Request<Body>) -> Result<(), arcad::HttpException> {
         self.0.lock().unwrap().push("interceptor");
         Ok(())
     }
 
-    fn after(
-        &self, _: &mut axum::response::Response,
-    ) -> Result<(), arcadia_framework::HttpException> {
+    fn after(&self, _: &mut axum::response::Response) -> Result<(), arcad::HttpException> {
         self.0.lock().unwrap().push("interceptor_after");
         Ok(())
     }
 }
 
 impl RequestPipe for Trace {
-    fn transform_request(
-        &self, _: &mut Request<Body>,
-    ) -> Result<(), arcadia_framework::HttpException> {
+    fn transform_request(&self, _: &mut Request<Body>) -> Result<(), arcad::HttpException> {
         self.0.lock().unwrap().push("pipe");
         Ok(())
     }

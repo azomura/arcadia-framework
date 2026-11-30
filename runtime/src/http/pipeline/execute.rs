@@ -15,18 +15,27 @@ pub(super) async fn execute(
 ) -> Response {
     for middleware in &pipeline.middleware {
         if let Err(exception) = middleware.before(&mut request) {
-            return pipeline.filter.catch(exception);
+            return catch(&pipeline, exception);
         }
     }
     if let Err(exception) = authorize(&pipeline, &request) {
-        return pipeline.filter.catch(exception);
+        return catch(&pipeline, exception);
     }
     for pipe in &pipeline.pipes {
         if let Err(exception) = pipe.transform_request(&mut request) {
-            return pipeline.filter.catch(exception);
+            return catch(&pipeline, exception);
         }
     }
     finish(&pipeline, next.run(request).await)
+}
+
+fn catch(pipeline: &HttpPipeline, exception: HttpException) -> Response {
+    let diagnostic = exception.diagnostic();
+    let mut response = pipeline.filter.catch(exception);
+    if let Some(diagnostic) = diagnostic {
+        response.extensions_mut().insert(diagnostic);
+    }
+    response
 }
 
 fn authorize(pipeline: &HttpPipeline, request: &Request<Body>) -> Result<(), HttpException> {
@@ -43,16 +52,16 @@ fn authorize(pipeline: &HttpPipeline, request: &Request<Body>) -> Result<(), Htt
 
 fn finish(pipeline: &HttpPipeline, mut response: Response) -> Response {
     if let Some(exception) = response.extensions_mut().remove::<HttpException>() {
-        return pipeline.filter.catch(exception);
+        return catch(pipeline, exception);
     }
     for interceptor in pipeline.interceptors.iter().rev() {
         if let Err(exception) = interceptor.after(&mut response) {
-            return pipeline.filter.catch(exception);
+            return catch(pipeline, exception);
         }
     }
     for middleware in pipeline.middleware.iter().rev() {
         if let Err(exception) = middleware.after(&mut response) {
-            return pipeline.filter.catch(exception);
+            return catch(pipeline, exception);
         }
     }
     response
