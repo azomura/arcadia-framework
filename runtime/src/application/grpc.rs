@@ -37,7 +37,7 @@ impl<M: GrpcModule> ApplicationBuilder<M> {
                 let listener = listener.await?;
                 let address = listener.local_addr()?;
                 let routes = M::grpc_routes(app.container());
-                tracing::info!(%address, "Arcadia gRPC server is listening");
+                tracing::info!(%address, "Arcad gRPC server is listening");
 
                 Server::builder()
                     .add_routes(routes)

@@ -43,13 +43,13 @@ fn expand_item(
                     return Err(syn::Error::new_spanned(modifier, "expected import(global)"));
                 }
                 global_imports.push(quote! {
-                    context.import_global(::arcadia_framework::GlobalModule(self.#name));
+                    context.import_global(::arcad::GlobalModule(self.#name));
                 });
             }
-            documents.push(quote!(<#ty as ::arcadia_framework::Module>::openapi()));
+            documents.push(quote!(<#ty as ::arcad::Module>::openapi()));
         } else {
             registrations.push(quote!(context.controller_instance(self.#name);));
-            documents.push(quote!(<#ty as ::arcadia_framework::Controller>::openapi()));
+            documents.push(quote!(<#ty as ::arcad::Controller>::openapi()));
         }
         field.attrs.retain(|attribute| !attribute.path().is_ident("import"));
     }
@@ -64,40 +64,35 @@ fn expand_item(
         .extend(imports.iter().map(|ty| quote!(context.import(<#ty as Default>::default());)));
     registrations.extend(providers.iter().map(|ty| quote!(context.provide::<#ty>();)));
     registrations.extend(
-        requests
-            .iter()
-            .map(|ty| quote!(context.provide_scoped::<#ty>(::arcadia_framework::Scope::Request);)),
+        requests.iter().map(|ty| quote!(context.provide_scoped::<#ty>(::arcad::Scope::Request);)),
     );
     registrations.extend(
-        transients.iter().map(
-            |ty| quote!(context.provide_scoped::<#ty>(::arcadia_framework::Scope::Transient);),
-        ),
+        transients
+            .iter()
+            .map(|ty| quote!(context.provide_scoped::<#ty>(::arcad::Scope::Transient);)),
     );
     registrations.extend(exports.iter().map(|ty| quote!(context.export::<#ty>();)));
     registrations.extend(providers::custom(options));
     registrations.extend(options.lifecycle.iter().map(|ty| quote!(context.lifecycle::<#ty>();)));
     global_imports.extend(options.globals.iter().map(|ty| {
         quote! {
-            context.import_global(::arcadia_framework::GlobalModule(<#ty as Default>::default()));
+            context.import_global(::arcad::GlobalModule(<#ty as Default>::default()));
         }
     }));
     registrations.extend(options.dynamic.iter().map(|module| quote!(context.import(#module);)));
     registrations.extend(controllers.iter().map(|ty| quote!(context.controller::<#ty>();)));
-    documents
-        .extend(imports.iter().map(|ty| quote!(<#ty as ::arcadia_framework::Module>::openapi())));
-    documents.extend(
-        controllers.iter().map(|ty| quote!(<#ty as ::arcadia_framework::Controller>::openapi())),
-    );
+    documents.extend(imports.iter().map(|ty| quote!(<#ty as ::arcad::Module>::openapi())));
+    documents.extend(controllers.iter().map(|ty| quote!(<#ty as ::arcad::Controller>::openapi())));
     let name = &item.ident;
     Ok(quote! {
         #item
-        impl ::arcadia_framework::Module for #name {
-            fn register(self, context: &mut ::arcadia_framework::ModuleContext) {
+        impl ::arcad::Module for #name {
+            fn register(self, context: &mut ::arcad::ModuleContext) {
                 #(#global_imports)*
                 #(#registrations)*
             }
-            fn openapi() -> ::arcadia_framework::utoipa::openapi::OpenApi {
-                let mut document = ::arcadia_framework::utoipa::openapi::OpenApi::default();
+            fn openapi() -> ::arcad::utoipa::openapi::OpenApi {
+                let mut document = ::arcad::utoipa::openapi::OpenApi::default();
                 #(document.merge(#documents);)*
                 document
             }

@@ -27,7 +27,7 @@ pub fn module(args: TokenStream, input: TokenStream) -> TokenStream {
     module::expand(args, input)
 }
 
-/// Derive Serde through Arcadia. Response DTOs serialize, and `dto(request)` deserializes.
+/// Derive Serde through Arcad. Response DTOs serialize, and `dto(request)` deserializes.
 #[proc_macro_attribute]
 pub fn dto(args: TokenStream, input: TokenStream) -> TokenStream {
     dto::expand(args, input)
