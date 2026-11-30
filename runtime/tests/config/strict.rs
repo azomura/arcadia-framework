@@ -1,4 +1,4 @@
-use arcadia_framework::config::{
+use arcad::config::{
     BaseConfig, ConfigError, ConfigField, ConfigOptions, ProjectPaths, parse_port, validate_bool,
     validate_grpc_url, validate_ip,
 };

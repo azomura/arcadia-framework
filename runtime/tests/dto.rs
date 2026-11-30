@@ -1,5 +1,5 @@
-use arcadia_framework::serde_json::{self, json};
-use arcadia_macros::dto;
+use arcad::serde_json::{self, json};
+use arcad_macros::dto;
 
 #[dto]
 #[serde(rename_all = "camelCase")]

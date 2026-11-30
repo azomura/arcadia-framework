@@ -1,6 +1,6 @@
 use std::{fs, path::PathBuf};
 
-use arcadia_framework::core::logger::{LogEnvironment, LogOptions, init_with_options};
+use arcad::core::logger::{LogEnvironment, LogOptions, init_with_options};
 
 fn test_directory() -> PathBuf {
     std::env::temp_dir().join(format!(
