@@ -60,6 +60,18 @@ Ping обрабатывается как Pong. Внутренний контей
 
 ### gRPC
 
+Включите feature `grpc` у `arcadia-framework`. Корневой модуль реализует
+`GrpcModule::grpc_routes` и возвращает `tonic::service::Routes`.
+Контроллеры можно разрешить из контейнера после запуска модулей.
+
+```rust
+ApplicationFactory::configure(AppModule {}).listen_grpc(config.address).await?;
+```
+
+`listen_grpc` открывает TCP-порт, обрабатывает Ctrl+C и вызывает хуки
+завершения приложения. Для интеграционных тестов `serve_grpc` принимает
+уже открытый `TcpListener` и future завершения.
+
 Пример Tea Cinema использует Tonic поверх Arcadia. Источник контракта —
 `examples/tea-cinema/contracts/proto/movie.proto`. `build.rs` запускает
 `tonic_prost_build` с vendored `protoc`. Генерируемый Rust лежит в
