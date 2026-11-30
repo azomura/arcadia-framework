@@ -4,7 +4,7 @@
 
 ## Транспортные адаптеры
 
-Публичные адаптеры находятся в `arcadia_framework::transports`. HTTP уже
+Публичные адаптеры находятся в `arcad::transports`. HTTP уже
 обслуживается через Axum Router. Дополнительные транспорты монтируются в
 маршрутизатор явно или запускаются приложением отдельным сервером.
 
@@ -60,7 +60,7 @@ Ping обрабатывается как Pong. Внутренний контей
 
 ### gRPC
 
-Включите feature `grpc` у `arcadia-framework`. Корневой модуль реализует
+Включите feature `grpc` у `arcad`. Корневой модуль реализует
 `GrpcModule::grpc_routes` и возвращает `tonic::service::Routes`.
 Контроллеры можно разрешить из контейнера после запуска модулей.
 
@@ -72,7 +72,7 @@ ApplicationFactory::configure(AppModule {}).listen_grpc(config.address).await?;
 завершения приложения. Для интеграционных тестов `serve_grpc` принимает
 уже открытый `TcpListener` и future завершения.
 
-Пример Tea Cinema использует Tonic поверх Arcadia. Источник контракта —
+Пример Tea Cinema использует Tonic поверх Arcad. Источник контракта —
 `examples/tea-cinema/contracts/proto/movie.proto`. `build.rs` запускает
 `tonic_prost_build` с vendored `protoc`. Генерируемый Rust лежит в
 `OUT_DIR` сборки Cargo и подключается через `tonic::include_proto!`;
@@ -80,7 +80,7 @@ ApplicationFactory::configure(AppModule {}).listen_grpc(config.address).await?;
 
 Gateway принимает HTTP, валидирует параметры, вызывает Tonic-клиент
 и отображает upstream-ошибки в HTTP. Movie-service предоставляет
-сгенерированный Tonic trait, а Arcadia отвечает за композицию модулей
+сгенерированный Tonic trait, а Arcad отвечает за композицию модулей
 и DI. Контроллер делегирует в сервис, сервис работает с репозиторием.
 Контракт изменяется в proto, а версии клиента и сервера проверяются вместе.
 
@@ -92,7 +92,7 @@ Gateway принимает HTTP, валидирует параметры, выз
 ## Примеры и команды
 
 ```powershell
-# Проверить независимые workspace из корня Arcadia
+# Проверить независимые workspace из корня Arcad
 cargo check --manifest-path examples/http-api/Cargo.toml --all-targets --locked
 cargo check --manifest-path examples/tea-cinema/Cargo.toml --all-targets --locked
 
@@ -129,7 +129,7 @@ cargo run --manifest-path ../Cargo.toml --locked --bin gateway-service
 приложение с внешними HTTP-слоями. Для проверки формата ответов и request
 metadata используй путь через `Application::into_router()`.
 
-HTTP-тесты вызывают Router через `arcadia_framework::tower::ServiceExt::oneshot`.
+HTTP-тесты вызывают Router через `arcad::tower::ServiceExt::oneshot`.
 Для сценария с TCP IP подложи `ConnectInfo(SocketAddr)` в extensions.
 Проверяй код, заголовки и тело. Для OpenAPI тестируй сам опубликованный
 JSON/YAML и конфигурацию HTML, если меняется выбор URL или настройки UI.
@@ -153,9 +153,9 @@ cargo fmt --all -- --check
 cargo check --workspace --all-targets --locked
 cargo test --workspace --locked
 cargo clippy --workspace --all-targets --locked -- -D warnings
-cargo test -p arcadia-framework --test http_swagger --locked
-cargo test -p arcadia-framework --test config --locked
-cargo test -p arcadia-framework --test transports --locked
+cargo test -p arcad --test http_swagger --locked
+cargo test -p arcad --test config --locked
+cargo test -p arcad --test transports --locked
 ```
 
 Cargo target names объявлены в [runtime/Cargo.toml](../../runtime/Cargo.toml).

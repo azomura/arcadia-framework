@@ -26,8 +26,8 @@
 | Данные из запроса | `axum::Extension<T>` или `RequestExtension<T>` |
 | Контейнер запроса и зависимости | `RequestContainer`, `Injected<T>` |
 
-`#[arcadia_macros::dto]` добавляет `Serialize` для ответа.
-`#[arcadia_macros::dto(request)]` добавляет `Deserialize` для входных
+`#[arcad_macros::dto]` добавляет `Serialize` для ответа.
+`#[arcad_macros::dto(request)]` добавляет `Deserialize` для входных
 данных. Ставь этот атрибут перед своими `#[serde(...)]` и дополнительными
 derive. Для DTO, которые появляются в OpenAPI, добавляй
 `#[derive(utoipa::ToSchema)]`.
@@ -123,7 +123,7 @@ response exception → filter, или interceptors.after → middleware.after
 
 Текущие пользовательские обёртки описываются в `ResponseFormatting::schemas`
 через `ResponseSchemas` и `ResponseEnvelopeSchema::{nested, flattened}`.
-При формировании OpenAPI Arcadia применяет схему только к объявленному
+При формировании OpenAPI Arcad применяет схему только к объявленному
 JSON-ответу. Операцию с проблемным телом лучше описывать вручную или
 корректировать `patch_document`. Разработчик задаёт схему с той же структурой,
 что и возвращаемый форматтером объект.
@@ -131,14 +131,14 @@ JSON-ответу. Операцию с проблемным телом лучш�
 ## OpenAPI и Swagger UI
 
 Документация маршрута задаётся через `#[utoipa::path(...)]` или
-`#[arcadia_framework::utoipa::path(...)]` внутри Arcadia-контроллера.
+`#[arcad::utoipa::path(...)]` внутри Arcad-контроллера.
 Макрос добавляет метод, путь и данные контроллера. Синтетические Utoipa
 items генерируются в области `Controller::openapi`. Маршруты и модульные
-документы разрешают типы Axum и Utoipa через runtime Arcadia. Штатные Utoipa tuples
+документы разрешают типы Axum и Utoipa через runtime Arcad. Штатные Utoipa tuples
 и response types можно смешивать с пресетами:
 
 ```rust,ignore
-#[arcadia_framework::utoipa::path(
+#[arcad::utoipa::path(
     operation_id = "getItem",
     description = "Returns the requested item.",
     responses(

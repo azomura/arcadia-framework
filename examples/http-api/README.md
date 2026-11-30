@@ -1,4 +1,4 @@
-# Arcadia HTTP example
+# Arcad HTTP example
 
 Run this standalone example from the repository root.
 

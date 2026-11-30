@@ -65,7 +65,7 @@
 затем проверять прикладные ограничения.
 
 ```rust,ignore
-use arcadia_framework::config::{BaseConfig, ConfigError, ConfigField, parse_port};
+use arcad::config::{BaseConfig, ConfigError, ConfigField, parse_port};
 
 fn read_http_port(source: &BaseConfig) -> Result<u16, ConfigError> {
     let field = ConfigField::new("HTTP_PORT", "Listen port");
@@ -121,13 +121,13 @@ let Some(config) = ApplicationFactory::load_config(|| load_backend_config(option
 
 ## Логгер
 
-- Arcadia пишет в stderr и отдельный файл. По умолчанию используется
+- Arcad пишет в stderr и отдельный файл. По умолчанию используется
   `logs/`, абсолютный путь доступен через `Logger::path()`.
   Имя содержит UTC timestamp с наносекундами, окружение и PID.
   Файл создаётся через create-new без перезаписи старых.
 - В dev минимальный уровень DEBUG. В release и test минимальный уровень INFO.
   Встроенная классификация учитывает debug assertions, `cfg(test)` и
-  `RUST_TEST_THREADS`. Интеграционный тест, использующий Arcadia как
+  `RUST_TEST_THREADS`. Интеграционный тест, использующий Arcad как
   библиотеку, может попасть в dev. `RUST_LOG` не меняет эти настройки,
   `NO_COLOR` отключает ANSI.
 - `success!(...)` создаёт INFO с меткой SUCCESS. `critical!(...)`
@@ -147,7 +147,7 @@ let Some(config) = ApplicationFactory::load_config(|| load_backend_config(option
 `LoggerBuilder` задаёт `directory`, `console_writer`,
 `console_format`, `file_format` и подключает дополнительные `layer`.
 Кастомный форматтер получает `LogRecord` с timestamp, Rust tracing level,
-меткой Arcadia, target, spans, message и парами полей в Debug-представлении.
+меткой Arcad, target, spans, message и парами полей в Debug-представлении.
 Для независимой фильтрации дополнительного слоя используй per-layer tracing
 filter. Стандартная фильтрация stderr и файла остаётся автоматической.
 Кастомный файловый формат экранирует ANSI introducer.

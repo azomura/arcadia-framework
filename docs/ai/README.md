@@ -1,7 +1,7 @@
-# Arcadia Framework. Контекст для ИИ
+# Arcad. Контекст для ИИ
 
 Этот справочник описывает код из текущего checkout. Он предназначен для агента,
-который пишет приложение на Arcadia или меняет сам фреймворк. Имена и команды
+который пишет приложение на Arcad или меняет сам фреймворк. Имена и команды
 приведены для Rust 2024. Перед изменением кода сверяй детали с источниками и
 корневыми [правилами проекта](../../AGENTS.md).
 
@@ -20,19 +20,19 @@
 
 ```toml
 [dependencies]
-arcadia-framework = { path = "../arcadia-framework/runtime" }
-arcadia-macros = { path = "../arcadia-framework/macros" }
+arcad = { path = "../arcad/runtime" }
+arcad-macros = { path = "../arcad/macros" }
 ```
 
-Через `arcadia_framework` доступны `axum`, `serde`, `serde_json`, `tokio`,
+Через `arcad` доступны `axum`, `serde`, `serde_json`, `tokio`,
 `tower` и `utoipa`. Эти библиотеки остаются транзитивными зависимостями.
 У приложения может быть своя зависимость для API, которого runtime не
 реэкспортирует. Для своих обычных событий `tracing` объявляется напрямую.
 Макросы `success!` и `critical!` экспортирует сам runtime.
 
 ```rust
-use arcadia_framework::{ApplicationFactory, Module, axum::Json, tokio, utoipa};
-use arcadia_macros::{controller, dto, injectable, module};
+use arcad::{ApplicationFactory, Module, axum::Json, tokio, utoipa};
+use arcad_macros::{controller, dto, injectable, module};
 
 #[dto]
 #[derive(utoipa::ToSchema)]
@@ -49,7 +49,7 @@ impl StatusController {
     fn new() -> Self { Self }
 
     #[get("/")]
-    #[arcadia_framework::utoipa::path(
+    #[arcad::utoipa::path(
         operation_id = "getStatus",
         description = "Returns the service status.",
         responses(preset::Ok<Status>)
@@ -71,11 +71,11 @@ async fn main() -> std::io::Result<()> {
 }
 ```
 
-- `#[dto]` подключает сериализацию через Serde Arcadia. Для входящих DTO
+- `#[dto]` подключает сериализацию через Serde Arcad. Для входящих DTO
   `#[dto(request)]` подключает десериализацию. Обычные serde-атрибуты сохраняются.
   Utoipa derive использует имя `utoipa` в области видимости, поэтому импорт
-  `use arcadia_framework::utoipa;` нужен в файлах DTO.
-- Для `#[tokio::main]` и `#[tokio::test]` достаточно `use arcadia_framework::tokio;`
+  `use arcad::utoipa;` нужен в файлах DTO.
+- Для `#[tokio::main]` и `#[tokio::test]` достаточно `use arcad::tokio;`
   в файле с атрибутом. Runtime включает Tokio macros и multi-thread runtime.
 - `Module` нужен в области видимости для вызова `AppModule::openapi()`.
 - Для реального запуска с обязательным конфигом см. `ApplicationFactory::load_config`
