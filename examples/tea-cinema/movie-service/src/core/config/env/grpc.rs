@@ -1,8 +1,6 @@
 use std::net::SocketAddr;
 
-use arcadia_framework::config::{
-    BaseConfig, ConfigError, ConfigField, ConfigRegistration, register_as,
-};
+use arcad::config::{BaseConfig, ConfigError, ConfigField, ConfigRegistration, register_as};
 
 use super::super::{interface::MovieConfig, validators};
 

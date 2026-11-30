@@ -2,7 +2,7 @@ mod env;
 mod interface;
 mod validators;
 
-use arcadia_framework::config::{BaseConfig, ConfigError};
+use arcad::config::{BaseConfig, ConfigError};
 
 pub use interface::MovieConfig;
 

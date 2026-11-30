@@ -1,4 +1,4 @@
-use arcadia_framework::{
+use arcad::{
     HttpException,
     http::{HttpResult, Middleware},
 };

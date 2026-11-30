@@ -1,5 +1,5 @@
-use arcadia_framework::DynamicModule;
-use arcadia_macros::module;
+use arcad::DynamicModule;
+use arcad_macros::module;
 use tonic::transport::Endpoint;
 
 use super::{
