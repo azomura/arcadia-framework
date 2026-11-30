@@ -2,7 +2,7 @@ pub mod core;
 mod modules;
 mod shared;
 
-use arcadia_framework::{ApplicationFactory, Module, http::HttpPipeline};
+use arcad::{ApplicationFactory, Module, http::HttpPipeline};
 
 use core::{
     AppModule,

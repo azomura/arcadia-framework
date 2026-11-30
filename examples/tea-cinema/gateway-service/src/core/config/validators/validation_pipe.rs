@@ -1,4 +1,4 @@
-use arcadia_framework::{HttpException, http::HttpResult};
+use arcad::{HttpException, http::HttpResult};
 use axum::extract::{Query, rejection::QueryRejection};
 
 pub struct ValidationPipe;

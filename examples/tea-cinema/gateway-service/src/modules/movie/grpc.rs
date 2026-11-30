@@ -1,7 +1,7 @@
 use std::time::Duration;
 
-use arcadia_framework::{HttpException, ProviderToken, http::HttpResult};
-use arcadia_macros::injectable;
+use arcad::{HttpException, ProviderToken, http::HttpResult};
+use arcad_macros::injectable;
 use axum::http::StatusCode;
 use tea_cinema::contracts::movie::{
     GetMovieRequest, ListMoviesRequest, Movie, MovieDetails, get_movie_request::Key,

@@ -1,7 +1,7 @@
 pub(super) mod cors;
 pub(super) mod validation_pipe;
 
-use arcadia_framework::config::{ConfigError, ConfigField};
+use arcad::config::{ConfigError, ConfigField};
 use axum::http::Uri;
 
 pub(super) fn http_uri(field: &ConfigField, value: &str) -> Result<Uri, ConfigError> {

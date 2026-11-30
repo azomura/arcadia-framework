@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use arcadia_framework::{
+use arcad::{
     HttpException, RequestExtension,
     http::{HttpResult, PathParams},
 };
-use arcadia_macros::{controller, injectable};
+use arcad_macros::{controller, injectable};
 use axum::{
     Json,
     extract::{Query, rejection::QueryRejection},
